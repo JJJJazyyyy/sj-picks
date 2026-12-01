@@ -130,7 +130,7 @@
       window.scrollTo({ top: y0 + dy * e, behavior: 'instant' });
       place(true);
       if (k < 1) requestAnimationFrame(f);
-      else { place(); hole.classList.remove('mv'); card.classList.remove('mv'); }
+      else { place(); void card.offsetWidth; hole.classList.remove('mv'); card.classList.remove('mv'); }   // 숨긴 채 제자리에 놓고 나서 보이게 (옆으로 미끄러지지 않게)
     };
     requestAnimationFrame(f);
   }
@@ -153,7 +153,7 @@
     const rightSide = (r.left + r.right) / 2 > vw * .6 && r.width < vw * .6;
     let left = rightSide ? r.right + pad - cw : r.left - pad;
     left = Math.min(vw - cw - 12, Math.max(12, left));
-    card.className = 'ht-card ' + side;
+    card.className = 'ht-card ' + side + (card.classList.contains('mv') ? ' mv' : '');
     card.style.left = left + 'px'; card.style.top = top + 'px';
     const ax = rightSide ? Math.max(r.left, r.right - 60) + Math.min(r.width, 60) / 2 : r.left + Math.min(r.width, 60) / 2;
     card.style.setProperty('--ax', Math.min(cw - 24, Math.max(14, ax - left - 6)) + 'px');
