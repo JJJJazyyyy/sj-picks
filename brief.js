@@ -1,4 +1,4 @@
-/* 내 포트폴리오 생성 — 회원 브리핑 팝업 (11/24)
+/* 회원 포트폴리오 생성 — 회원 브리핑 팝업 (11/24)
    시장 날씨 배너 안 오른쪽 버튼 → 팝업에서 자유롭게 입력 → 브리핑 컴퓨터(data/brief.json 의 api 주소)가 만들어 PNG 돌려줌
    app.js·style.css 와 분리 (이 파일만 고치면 됨) */
 (function () {
@@ -126,18 +126,18 @@
   const row = document.createElement('div'); row.className = 'mktrow';
   mkt.parentNode.insertBefore(row, mkt); row.appendChild(mkt);
   const btn = document.createElement('button'); btn.className = 'pfb'; btn.type = 'button';
-  btn.innerHTML = `<img src="${SYM}" alt="">내 포트폴리오 생성<span class="pf-ai">AI</span>`;
+  btn.innerHTML = `<img src="${SYM}" alt="">회원 포트폴리오 생성<span class="pf-ai">AI</span>`;
   row.appendChild(btn);
 
   // 팝업
   const m = document.createElement('div'); m.className = 'pfm'; m.hidden = true;
-  m.innerHTML = `<div class="pfc" role="dialog" aria-modal="true" aria-label="내 포트폴리오 생성">
+  m.innerHTML = `<div class="pfc" role="dialog" aria-modal="true" aria-label="회원 포트폴리오 생성">
   <button class="pf-x" aria-label="닫기">×</button>
   <div class="pf-l">
-    <h3><img src="${SYM}" alt="">내 포트폴리오 생성</h3>
+    <h3><img src="${SYM}" alt="">회원 포트폴리오 생성</h3>
     <p class="pf-sub">보유 종목과 평단·수량을 편하게 적어 주세요. 아는 것만 적어도 됩니다.<br><b>회원명</b>을 함께 적으면 이미지 제목에 들어갑니다 (권장).</p>
-    <div class="pf-form"><textarea maxlength="200" placeholder="예시1) 홍길동 삼전 24만 30주, 하닉 240만 10주&#10;예시2) 삼전 하닉 현차 각 10주&#10;예시3) 하이닉스 3월쯤 10주 샀어&#10;예시4) 삼전 30주, 하닉 평단 모름&#10;예시5) 강민 대한광통신 평단 없음"></textarea>
-      <div class="pf-row"><span class="pf-cnt">0 / 200</span><button class="pf-go" type="button">✦ 브리핑 만들기</button></div>
+    <div class="pf-form"><textarea maxlength="200" placeholder="예시1) 홍길동 삼전 24만 30주, 하닉 240만 10주&#10;예시2) 삼전 하닉 현차 각 10주&#10;예시3) 하이닉스 3월쯤 10주 샀어&#10;예시4) 삼전 30주, 하닉 평단 모름&#10;예시5) 광민 삼전 평단 없음, 리스크가 큰 종목같은데 보수적으로 분석해줘. 비중도 어떻게 나눌지 알고싶어 (*GPT에게 말하듯이 가능)"></textarea>
+      <div class="pf-row"><span class="pf-cnt">0 / 200</span><button class="pf-go" type="button">✦ 포트폴리오 생성</button></div>
       <div class="pf-ft">실시간 시세 · 오늘 시황 반영 · 보통 1~3분</div></div>
     <div class="pf-out"></div>
   </div>
@@ -270,5 +270,8 @@
   const close = () => { m.hidden = true; };
   $('.pf-x').onclick = close; m.onclick = e => { if (e.target === m) close(); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) close(); });
-  btn.onclick = () => { m.hidden = false; setTimeout(() => ta.focus(), 30); };
+  // 입력칸 높이를 회색 예시 전체가 보이도록 맞춤(PC·휴대폰 폭에 따라 자동)
+  function fitTA() { if (ta.value) return; ta.style.height = ''; ta.value = ta.placeholder; const h = ta.scrollHeight + 2; ta.value = ''; ta.style.height = Math.max(h, 220) + 'px'; }
+  window.addEventListener('resize', () => { if (!m.hidden) fitTA(); });
+  btn.onclick = () => { m.hidden = false; fitTA(); setTimeout(() => ta.focus(), 30); };
 })();
