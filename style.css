@@ -832,3 +832,5 @@ tr.nent td{color:var(--sub)}.stat.nent-all{color:var(--sub)}.stat.nent-all small
 .dayhead h1{font-family:'SUIT',var(--font);font-weight:800;font-size:30px;line-height:1.25;letter-spacing:-.3px}
 @media (max-width:640px){.dayhead{margin-top:14px}.dayhead h1{font-size:23px}}
 .dayhead{margin-top:36px}@media (max-width:640px){.dayhead{margin-top:22px}}   /* 11/23 사용자: 날짜 제목 위 여백 조금 더 */
+/* 12/1 휴대폰에서 페이지가 화면보다 넓어지던 것(날짜 선택·종목 바로가기·손절까지 글·폭 조절 손잡이) — 고정 버튼(?)이 화면 아래로 밀리지 않게 */
+@media (max-width:640px){.top nav{max-width:100%;min-width:0}#daySel{max-width:100%;min-width:0}.jump a{flex-wrap:wrap;max-width:100%}.dist{white-space:normal}.mh{display:none}}
