@@ -2,7 +2,7 @@
    ── 12/1 사용자: 설명은 아주 짧게 · 시선이 자연스럽게(위→아래, 왼→오 순서, 좌우 왔다 갔다 최소)
       · 단계는 화면 읽는 순서대로 · 설명 카드는 항상 비춘 곳 바로 아래(자리 없으면 위), 비춘 곳과 같은 쪽 끝에 맞춤
       · 이전/다음 버튼은 카드 안에 (화면 아래 막대로 시선이 내려가지 않게)
-   ── 문구를 바꿀 때는 STEPS만 고치면 됩니다. d = 한 줄 설명, ex = 회색 예시 한 줄(없어도 됨)
+   ── 문구를 바꿀 때는 STEPS만 고치면 됩니다. d = 한 줄 설명, ex = 회색 예시 한 줄(없어도 됨) — 12/1 사용자: 이 B 방식 확정
    ── 각 단계: sels(비출 곳, 여러 개면 묶음) · all(같은 것 모두) · max(all일 때 앞에서 몇 개만)
       대상이 화면에 안 보이면(배치·날짜에 따라 없는 칸) 그 단계는 건너뜁니다. */
 (() => {
@@ -24,8 +24,6 @@
     { sels: ['#perf h2', '#perfStats', '#perfStrat'], t: '지난 종목 성과', d: '지난 추천 종목의 성적표예요.', ex: '매일 100만원씩 샀다면 얼마인지도 나와요.' },
     { sels: ['#archive'], t: '아카이브', d: '지난 날짜 추천을 모두 모아 뒀어요.' },
   ];
-  // 미리보기용: 주소 끝에 ?hv=a 를 붙이면 예시 줄 없이 한 줄만
-  const NOEX = new URLSearchParams(location.search).get('hv') === 'a';
 
   const css = `
 .hf{position:fixed;left:22px;bottom:22px;z-index:150;width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;display:flex;padding:0;
@@ -102,7 +100,7 @@
   function go(d) { const n = idx + d; if (n < 0) return; if (n >= steps.length) { end(); return; } idx = n; show(); }
   function show() {
     const s = steps[idx], card = document.querySelector('.ht-card'), last = idx === steps.length - 1;
-    card.innerHTML = `<div class="hd"><h5>${s.t}</h5><span class="st">${idx + 1} / ${steps.length}</span></div><p>${s.d}</p>${s.ex && !NOEX ? `<div class="ex">${s.ex}</div>` : ''}`
+    card.innerHTML = `<div class="hd"><h5>${s.t}</h5><span class="st">${idx + 1} / ${steps.length}</span></div><p>${s.d}</p>${s.ex ? `<div class="ex">${s.ex}</div>` : ''}`
       + `<div class="bt"><button class="x" type="button">닫기</button>${idx ? '<button class="pv" type="button">이전</button>' : ''}<button class="nx" type="button">${last ? '끝' : '다음'}</button></div>`;
     card.querySelector('.x').onclick = end;
     card.querySelector('.nx').onclick = () => go(1);
