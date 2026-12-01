@@ -1,7 +1,7 @@
 /* 화면 사용법 — 왼쪽 아래 「?」 → 기능 하나씩 비추며 설명 (12/1, 라운지 예약 사이트 방식)
    ── 12/1 사용자: 설명은 아주 짧게 · 시선이 자연스럽게(위→아래, 왼→오 순서, 좌우 왔다 갔다 최소)
       · 단계는 화면 읽는 순서대로 · 설명 카드는 항상 비춘 곳 바로 아래(자리 없으면 위), 비춘 곳과 같은 쪽 끝에 맞춤
-      · 이전/다음 버튼은 카드 안에 (화면 아래 막대로 시선이 내려가지 않게)
+      · 이전/다음 버튼은 화면 아래 가운데 막대에 고정 (12/1 사용자: 카드 따라 움직이면 누르기 힘듦)
    ── 문구를 바꿀 때는 STEPS만 고치면 됩니다. d = 한 줄 설명, ex = 회색 예시 한 줄(없어도 됨) — 12/1 사용자: 이 B 방식 확정
    ── 각 단계: sels(비출 곳, 여러 개면 묶음) · all(같은 것 모두) · max(all일 때 앞에서 몇 개만)
       대상이 화면에 안 보이면(배치·날짜에 따라 없는 칸) 그 단계는 건너뜁니다. */
@@ -53,11 +53,16 @@
 .ht-hole.mv{transition:none}
 .ht-card{opacity:1;transition:left .35s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1),opacity .2s}
 .ht-card.mv{opacity:0;transition:opacity .12s;pointer-events:none}
-.ht-card .bt{display:flex;align-items:center;gap:6px;margin-top:11px}
-.ht-card .x{margin-right:auto;border:0;background:none;font-size:12.5px;color:#8A93A3;cursor:pointer;padding:6px 0}
-.ht-card .pv{height:32px;padding:0 12px;border:1px solid #DCE2EA;border-radius:9px;background:transparent;color:#5b6475;font-size:13px;font-weight:600;cursor:pointer}
-.ht-card .nx{min-width:64px;height:32px;padding:0 16px;border:0;border-radius:9px;color:#fff;font-weight:600;font-size:13px;cursor:pointer;
-  background:linear-gradient(180deg,#3B4C74,#1F2B47);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 5px 12px rgba(31,43,71,.3)}`;
+.ht-bar,.ht-bar *{font-family:var(--font);box-sizing:border-box}
+.ht-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9603;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:14px;
+  background:#F4F6FA;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 18px 40px rgba(5,10,25,.45);white-space:nowrap}
+.ht-bar .x{border:0;background:none;font-size:12.5px;color:#8A93A3;cursor:pointer;margin-right:6px;padding:6px 0}
+.ht-bar .pg{font-size:12.5px;font-weight:700;color:#C26A00;min-width:44px;text-align:center}
+.ht-bar .pv{height:36px;padding:0 14px;border:1px solid #DCE2EA;border-radius:10px;background:transparent;color:#5b6475;font-size:13px;font-weight:600;cursor:pointer}
+.ht-bar .pv:disabled{opacity:.35;cursor:default}
+.ht-bar .nx{min-width:72px;height:36px;padding:0 20px;border:0;border-radius:10px;color:#fff;font-weight:600;font-size:13px;cursor:pointer;
+  background:linear-gradient(180deg,#3B4C74,#1F2B47);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 6px 14px rgba(31,43,71,.3)}
+@media (max-width:640px){.ht-bar{bottom:12px}}`;
   const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-width="1.6"/><path d="M9.3 9.2a2.8 2.8 0 1 1 4 2.5c-.9.5-1.3 1-1.3 1.9v.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>';
 
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -88,7 +93,7 @@
   function start() {
     steps = STEPS.filter(target); if (!steps.length) return;
     idx = 0;
-    ['ht-block', 'ht-hole', 'ht-card'].forEach(c => { const e = document.createElement('div'); e.className = c; document.body.appendChild(e); });
+    ['ht-block', 'ht-hole', 'ht-card', 'ht-bar'].forEach(c => { const e = document.createElement('div'); e.className = c; document.body.appendChild(e); });
     document.querySelector('.ht-block').addEventListener('click', end);
     document.addEventListener('keydown', key);
     window.addEventListener('wheel', block, { passive: false });
@@ -100,14 +105,15 @@
   function go(d) { const n = idx + d; if (n < 0) return; if (n >= steps.length) { end(); return; } idx = n; show(); }
   function show() {
     const s = steps[idx], card = document.querySelector('.ht-card'), last = idx === steps.length - 1;
-    card.innerHTML = `<div class="hd"><h5>${s.t}</h5><span class="st">${idx + 1} / ${steps.length}</span></div><p>${s.d}</p>${s.ex ? `<div class="ex">${s.ex}</div>` : ''}`
-      + `<div class="bt"><button class="x" type="button">닫기</button>${idx ? '<button class="pv" type="button">이전</button>' : ''}<button class="nx" type="button">${last ? '끝' : '다음'}</button></div>`;
-    card.querySelector('.x').onclick = end;
-    card.querySelector('.nx').onclick = () => go(1);
-    const pv = card.querySelector('.pv'); if (pv) pv.onclick = () => go(-1);
+    card.innerHTML = `<div class="hd"><h5>${s.t}</h5><span class="st">${idx + 1} / ${steps.length}</span></div><p>${s.d}</p>${s.ex ? `<div class="ex">${s.ex}</div>` : ''}`;
+    const bar = document.querySelector('.ht-bar');      // 버튼은 늘 같은 자리 (화면 아래 가운데)
+    bar.innerHTML = `<button class="x" type="button">닫기</button><span class="pg">${idx + 1} / ${steps.length}</span><button class="pv" type="button" ${idx ? '' : 'disabled'}>이전</button><button class="nx" type="button">${last ? '끝' : '다음'}</button>`;
+    bar.querySelector('.x').onclick = end;
+    bar.querySelector('.nx').onclick = () => go(1);
+    bar.querySelector('.pv').onclick = () => go(-1);
     // 대상 + 그 아래 카드가 같이 보이게 옮김: 대상 위쪽을 머리 메뉴 바로 아래 가까이
     const r = target(s); if (!r) { go(1); return; }
-    const vh = window.innerHeight, top0 = headH() + 14, need = Math.min(r.height, vh * .55) + card.offsetHeight + 40;
+    const vh = window.innerHeight, top0 = headH() + 14, need = Math.min(r.height, vh * .55) + card.offsetHeight + 40 + floorGap();
     if (r.top < top0 || r.top + need > vh) {
       const y = window.scrollY + r.top - (s.sels[0] === 'header.top' ? 0 : Math.max(top0, Math.min(vh * .22, vh - need)));
       glide(Math.max(0, Math.min(y, document.documentElement.scrollHeight - vh)));
@@ -132,6 +138,8 @@
     };
     requestAnimationFrame(f);
   }
+  // 아래 버튼 막대 위까지만 카드를 둠
+  const floorGap = () => { const b = document.querySelector('.ht-bar'); return b ? b.offsetHeight + 34 : 10; };
   function place(holeOnly) {
     const s = steps[idx]; if (!s) return; const t = target(s); if (!t) return;
     const hole = document.querySelector('.ht-hole'), card = document.querySelector('.ht-card');
@@ -140,14 +148,14 @@
     const r = { ...t };
     // 카드는 늘 아래가 기본. 대상이 커서 아래 자리가 없으면 보이는 위쪽만 비추고 그 바로 아래에 카드
     // (페이지 끝이라 대상 위쪽이 화면 아래에 있을 때만 카드를 위로)
-    const room = vh - 10 - ch - gap - pad;
+    const fl = vh - floorGap(), room = fl - ch - gap - pad;
     if (r.bottom + pad > room && r.top + 60 <= room) r.bottom = room;
     r.top = Math.max(r.top, 4); r.bottom = Math.min(r.bottom, vh - 4); r.height = r.bottom - r.top;
     Object.assign(hole.style, { left: (r.left - pad) + 'px', top: (r.top - pad) + 'px', width: (r.width + pad * 2) + 'px', height: (r.height + pad * 2) + 'px' });
     if (holeOnly) return;
     // 세로: 아래 먼저, 안 되면 위 · 가로: 대상이 화면 오른쪽이면 오른쪽 끝, 아니면 왼쪽 끝에 맞춤 (시선이 대상에서 바로 내려오게)
     let side = 'below', top = r.bottom + pad + gap;
-    if (top + ch > vh - 10) { side = 'above'; top = Math.max(8, r.top - pad - gap - ch); }
+    if (top + ch > fl) { side = 'above'; top = Math.max(8, r.top - pad - gap - ch); }
     const rightSide = (r.left + r.right) / 2 > vw * .6 && r.width < vw * .6;
     let left = rightSide ? r.right + pad - cw : r.left - pad;
     left = Math.min(vw - cw - 12, Math.max(12, left));
@@ -157,7 +165,7 @@
     card.style.setProperty('--ax', Math.min(cw - 24, Math.max(14, ax - left - 6)) + 'px');
   }
   function end() {
-    document.querySelectorAll('.ht-block,.ht-hole,.ht-card').forEach(e => e.remove());
+    document.querySelectorAll('.ht-block,.ht-hole,.ht-card,.ht-bar').forEach(e => e.remove());
     document.removeEventListener('keydown', key);
     window.removeEventListener('wheel', block); window.removeEventListener('touchmove', block);
     window.removeEventListener('keydown', blockKeys); window.removeEventListener('resize', place);
