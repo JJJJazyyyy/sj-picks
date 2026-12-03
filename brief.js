@@ -4,6 +4,7 @@
 (function () {
   const EDITOR = 'https://t.me/vuswlqwk';
   const SYM = 'pf_symbol.png', SAMPLE = 'pf_sample.jpg';
+  const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   const STEPS = ['요청 해석', '실시간 시세 조회', '시황·뉴스 분석', '브리핑 작성', '이미지 생성'];
 
   const css = `
@@ -117,6 +118,31 @@
 .pfc .pf-scan{position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,transparent 40%,rgba(246,210,122,.2) 48%,rgba(255,244,214,.55) 50%,rgba(246,210,122,.2) 52%,transparent 60%);background-size:100% 250%;animation:pfscan 2.6s ease-in-out infinite;pointer-events:none}
 @keyframes pfscan{from{background-position:0 100%}to{background-position:0 0}}
 .pfc .pf-shot.busy img{filter:blur(2.5px) grayscale(.35) brightness(.75)}
+/* 12/3 내 기록: 이 브라우저에서 만든 것만 (localStorage 에 요청 번호 저장) */
+.pfc .pf-hb{background:none;border:1px solid #475569;color:#e5e7eb;border-radius:12px;padding:0 17px;height:46px;font:700 15px/1 sans-serif;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.pfc .pf-hb:hover{border-color:#d8b25e;color:#fff}.pfc .pf-hb svg{width:17px;height:17px}
+.pfc .pf-hb span{color:#f3d488}
+.pfc .pf-hb span:empty{display:none}
+.pfc .pf-again-row{display:flex;gap:10px;margin-top:12px}.pfc .pf-again-row .pf-again{margin-top:0;flex:1}.pfc .pf-again-row .pf-hb{height:auto}
+@media (max-width:520px){.pfc .pf-row .pf-cnt{flex-basis:100%}.pfc .pf-row .pf-go{flex:1;padding:15px 10px;white-space:nowrap;font-size:15px}.pfc .pf-row .pf-hb{padding:0 13px}.pfc .pf-again-row{flex-direction:column}.pfc .pf-again-row .pf-hb{justify-content:center;padding:13px}}
+.pfc .pf-hh{display:flex;align-items:center;gap:10px;margin:4px 0 12px;flex-wrap:wrap}
+.pfc .pf-hh small{color:#6b7280;font-size:12.5px}
+.pfc .pf-back{padding:9px 13px;font-size:13.5px}
+.pfc .pf-hl{display:flex;flex-direction:column;gap:8px;max-height:min(560px,62vh);overflow:auto;padding-right:2px;scrollbar-width:thin;scrollbar-color:#2f3d50 transparent}
+.pfc .pf-hi{border:1px solid #2b3647;background:#0b111a;border-radius:12px;padding:12px 14px;cursor:pointer;transition:border-color .2s}
+.pfc .pf-hi:hover{border-color:#475569}.pfc .pf-hi.on{border-color:#d8b25e;box-shadow:0 0 0 2px rgba(216,178,94,.14)}
+.pfc .pf-hi.gone{opacity:.5;cursor:default}
+.pfc .pf-hi .hm{display:flex;gap:8px;align-items:baseline;font-size:13px;color:#9ca3af}
+.pfc .pf-hi .hm b{color:#e5e7eb;font-size:14px}.pfc .pf-hi .hm em{font-style:normal;color:#f3d488;font-weight:700}
+.pfc .pf-hi .tx{margin-top:4px;font-size:14px;color:#cbd5e1;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pfc .pf-hi .bt{display:flex;gap:6px;margin-top:9px;align-items:center}
+.pfc .pf-hi .bt button{background:#162131;border:1px solid #2b3647;color:#f3d488;border-radius:8px;padding:7px 11px;font:700 12.5px/1 sans-serif;font-family:inherit;cursor:pointer}
+.pfc .pf-hi .bt button:hover{border-color:#d8b25e}.pfc .pf-hi .bt button:disabled{opacity:.45;cursor:default}
+.pfc .pf-hi .bt .del{margin-left:auto;background:none;border:0;color:#6b7280;font-weight:400}
+.pfc .pf-hi .bt .st{font-size:12px;color:#6b7280}
+.pfc .pf-he{padding:26px 16px;text-align:center;color:#9ca3af;border:1px dashed #334155;border-radius:12px;line-height:1.7}
+.pfc .pf-rt{padding-right:40px;white-space:nowrap}.pfc .pf-hi .bt button{white-space:nowrap}
+@media (max-width:820px){.pfc .pf-rt{padding-right:0}}
 @media (max-width:820px){.pfc{grid-template-columns:1fr}.pfc .pf-r{border-left:0;border-top:1px solid #243041}.pfc .pf-ai-run{grid-template-columns:1fr;justify-items:center}}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -137,16 +163,18 @@
     <h3><img src="${SYM}" alt="">회원 포트폴리오 생성</h3>
     <p class="pf-sub">보유 종목과 평단·수량을 편하게 적어 주세요. 아는 것만 적어도 됩니다.<br><b>회원명</b>을 함께 적으면 이미지 제목에 들어갑니다 (권장).</p>
     <div class="pf-form"><textarea maxlength="200" placeholder="예시1) 홍길동 삼전 24만 30주, 하닉 240만 10주&#10;예시2) 삼전 하닉 현차 각 10주&#10;예시3) 하이닉스 3월쯤 10주 샀어&#10;예시4) 삼전 30주, 하닉 평단 모름&#10;예시5) 광민 삼전 평단 없음, 리스크가 큰 종목같은데 보수적으로 분석해줘. 비중도 어떻게 나눌지 알고싶어 (*GPT에게 말하듯이 가능)"></textarea>
-      <div class="pf-row"><span class="pf-cnt">0 / 200</span><button class="pf-go" type="button">✦ 포트폴리오 생성</button></div>
+      <div class="pf-row"><span class="pf-cnt">0 / 200</span><button class="pf-hb" type="button" title="이 컴퓨터에서 만든 브리핑">${CLOCK}내 기록<span></span></button><button class="pf-go" type="button">✦ 포트폴리오 생성</button></div>
       <div class="pf-ft">실시간 시세 · 오늘 시황 반영 · 보통 1~3분</div></div>
     <div class="pf-out"></div>
+    <div class="pf-hist" hidden></div>
   </div>
   <div class="pf-r"><div class="pf-rt"></div><div class="pf-shot"></div></div>
   </div>`;
   document.body.appendChild(m);
   const $ = s => m.querySelector(s);
   const ta = $('textarea'), go = $('.pf-go'), out = $('.pf-out'), form = $('.pf-form'), rt = $('.pf-rt'), shot = $('.pf-shot');
-  let api = null, job = null, timer = null, tick = null, t0 = 0;
+  const hist = $('.pf-hist'), hb = $('.pf-hb'), sub = $('.pf-sub');
+  let api = null, job = null, timer = null, tick = null, t0 = 0, reqText = '', histOpen = false;
 
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const TG = '<svg class="pf-tg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.4 3.6 2.9 10.7c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5ZM8.6 13.4l9.2-5.8c.4-.3.8-.1.5.2l-7.6 6.9-.3 3.2-1.8-4.5Z"/></svg>';
@@ -157,7 +185,9 @@
     (req ? `<button class="pf-ghost pf-cp" type="button">요청 문장 복사</button>` : '');
   function wireCopy(req) { const b = out.querySelector('.pf-cp'); if (b) b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(req); b.textContent = '복사됨'; }; }
   function show(html, cls) { out.innerHTML = `<div class="pf-st ${cls || ''}">${html}</div>`; }
+  function busyRight() { rt.innerHTML = '✦ <b>AI가 브리핑을 만드는 중</b>'; shot.className = 'pf-shot sample busy'; shot.onclick = null; shot.innerHTML = `<img src="${SAMPLE}" alt=""><div class="pf-scan"></div>`; }
   function sampleView() {
+    if (histOpen) return;
     rt.innerHTML = '✦ <b>완성 예시</b> · 이런 이미지가 만들어집니다';
     shot.className = 'pf-shot sample'; shot.onclick = null; shot.innerHTML = `<img src="${SAMPLE}" alt="브리핑 완성 예시">`;
   }
@@ -175,8 +205,7 @@
       out.innerHTML = `<div class="pf-ai-run"><div class="pf-orb"><div class="ring"></div><div class="ring r2"></div><div class="glow"></div><i></i><i></i><i></i><img src="${SYM}" alt=""></div>
         <ul class="pf-steps">${STEPS.map(s => `<li><span class="c"></span>${s}<small></small></li>`).join('')}</ul></div>
         <div class="pf-log"></div><div class="pf-time"></div>`;
-      rt.innerHTML = '✦ <b>AI가 브리핑을 만드는 중</b>';
-      shot.className = 'pf-shot sample busy'; shot.innerHTML = `<img src="${SAMPLE}" alt=""><div class="pf-scan"></div>`;
+      if (!histOpen) busyRight();
       tick = setInterval(() => { const tt = out.querySelector('.pf-time'); if (tt) tt.textContent = `경과 ${Math.floor((Date.now() - t0) / 1000)}초 · ${job && job.pos > 1 ? `앞에 ${job.pos - 1}건 대기 · ` : ''}보통 1~3분`; }, 1000);
     }
     const s = j.state === 'queued' ? -1 : (j.step ?? -1);
@@ -223,6 +252,7 @@
       return;
     }
     if (j.state === 'ok') {
+      hadd(j);
       const pdf = j.pdf || [], many = j.img.length > 1;
       const cards = j.img.map((p, i) => {
         const nm = many ? `${esc(j.names[i].replace(/\.png$/, ''))} ` : '';
@@ -232,32 +262,84 @@
         </div>`;
       }).join('');
       out.innerHTML = `<div class="pf-st">✅ <b>완성!</b> ${esc(j.msg)}${j.note ? `<br><small style="color:#9ca3af">📝 ${esc(j.note)}</small>` : ''}
-        ${cards}<button class="pf-ghost pf-again" type="button">${AGAIN}다른 종목으로 다시 만들기</button></div>`;
-      rt.innerHTML = '✦ <b>완성된 브리핑</b> · 누르면 원본 크기로';
-      shot.className = 'pf-shot res'; shot.innerHTML = j.img.map((p, i) => `<img src="${api}/${p}" alt="${esc(j.names[i])}">`).join('');
-      shot.onclick = () => window.open(`${api}/${j.img[0]}`, '_blank');
-      out.querySelectorAll('.pf-dl').forEach(b => b.onclick = async () => {
-        const i = +b.dataset.i, isPdf = b.dataset.k === 'pdf';
-        b.disabled = true;
-        try {
-          const r = await fetch(`${api}/${isPdf ? pdf[i] : j.img[i]}`); if (!r.ok) throw 0; const blob = await r.blob();
-          const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-          a.download = isPdf ? j.names[i].replace(/\.png$/, '') + ' (A4).pdf' : j.names[i]; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        } catch (e) { alert('저장하지 못했습니다. 브리핑 컴퓨터가 다시 켜졌다면 새로 만들어 주세요.'); }
-        finally { b.disabled = false; }
-      });
+        ${cards}<div class="pf-again-row"><button class="pf-ghost pf-again" type="button">${AGAIN}다른 종목으로 다시 만들기</button><button class="pf-hb pf-hb2" type="button">${CLOCK}내 기록<span>${hget().length || ''}</span></button></div></div>`;
+      out.querySelector('.pf-hb2').onclick = histView;
+      if (!histOpen) resultRight(j, '✦ <b>완성된 브리핑</b> · 누르면 원본 크기로');
+      out.querySelectorAll('.pf-dl').forEach(b => b.onclick = () => { const i = +b.dataset.i; dl(b, b.dataset.k === 'pdf' ? pdf[i] : j.img[i], j.names[i], b.dataset.k === 'pdf'); });
       out.querySelector('.pf-again').onclick = () => { out.innerHTML = ''; sampleView(); form.hidden = false; go.disabled = false; ta.focus(); };
       return;
     }
     fail(j.reason || '브리핑을 만들지 못했습니다.', ta.value.trim());
   }
+  function resultRight(j, title) {
+    rt.innerHTML = title;
+    shot.className = 'pf-shot res'; shot.innerHTML = j.img.map((p, i) => `<img src="${api}/${p}" alt="${esc(j.names[i])}">`).join('');
+    shot.onclick = () => window.open(`${api}/${j.img[0]}`, '_blank');
+  }
+  async function dl(b, path, name, isPdf) {
+    b.disabled = true;
+    try {
+      const r = await fetch(`${await base()}/${path}`); if (!r.ok) throw 0; const blob = await r.blob();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = isPdf ? name.replace(/\.png$/, '') + ' (A4).pdf' : name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch (e) { alert('저장하지 못했습니다. 브리핑 컴퓨터가 꺼져 있으면 잠시 뒤 다시 시도해 주세요.'); }
+    finally { b.disabled = false; }
+  }
+
+  // ── 내 기록 (12/3): 이 브라우저에서 만든 브리핑 번호만 기억 → 다른 사람 것은 안 보임 ──
+  const HK = 'sjp:pfHist';
+  const hget = () => { try { return JSON.parse(localStorage.getItem(HK) || '[]'); } catch (e) { return []; } };
+  const hset = a => { try { localStorage.setItem(HK, JSON.stringify(a.slice(0, 40))); } catch (e) { } hcount(); };
+  function hcount() { m.querySelectorAll('.pf-hb span').forEach(x => x.textContent = hget().length || ''); }
+  function hadd(j) { if (hget().some(x => x.id === j.id)) return; hset([{ id: j.id, at: Date.now(), text: reqText || ta.value.trim(), names: j.names }, ...hget()]); }
+  const WDK = '일월화수목금토';
+  const when = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} (${WDK[d.getDay()]}) ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const who = names => (names || []).map(n => n.replace(/\.png$/, '')).join(' · ');
+  async function histView() {
+    histOpen = true; sub.hidden = form.hidden = out.hidden = true; hist.hidden = false;
+    const a = hget();
+    hist.innerHTML = `<div class="pf-hh"><button class="pf-ghost pf-back" type="button">← 새로 만들기</button><small>이 컴퓨터에서 만든 브리핑만 보여요 · 최근 40개</small></div>`
+      + (a.length ? `<div class="pf-hl">${a.map(x => `<div class="pf-hi" data-id="${esc(x.id)}"><div class="hm"><b>${when(x.at)}</b><em>${esc(who(x.names))}</em></div>
+          <div class="tx">${esc(x.text)}</div><div class="bt"><button type="button" data-k="png" disabled>PNG 저장</button><button type="button" data-k="pdf" disabled>A4 저장</button><span class="st">확인 중…</span><button type="button" class="del">목록에서 지우기</button></div></div>`).join('')}</div>`
+        : `<div class="pf-he">아직 만든 브리핑이 없어요.<br>포트폴리오를 만들면 여기에 차곡차곡 쌓여요.</div>`);
+    hist.querySelector('.pf-back').onclick = histClose;
+    rt.innerHTML = '✦ <b>내 기록</b> · 왼쪽에서 고르면 여기에 보여요'; shot.className = 'pf-shot sample'; shot.onclick = null; shot.innerHTML = `<img src="${SAMPLE}" alt="">`;
+    if (!a.length) return;
+    let got = {};
+    try { const r = await call('/api/hist?ids=' + a.map(x => x.id).join(',')); (r.items || []).forEach(it => got[it.id] = it); }
+    catch (e) { hist.querySelectorAll('.pf-hi .st').forEach(s => s.textContent = '브리핑 컴퓨터가 꺼져 있어 지금은 못 열어요'); return; }
+    if (!histOpen) return;
+    hist.querySelectorAll('.pf-hi').forEach(el => {
+      const it = got[el.dataset.id], st = el.querySelector('.st');
+      el.querySelector('.del').onclick = ev => { ev.stopPropagation(); hset(hget().filter(x => x.id !== el.dataset.id)); el.remove(); if (!hist.querySelector('.pf-hi')) histView(); };
+      if (!it) { el.classList.add('gone'); st.textContent = '파일이 없어요'; return; }
+      st.textContent = ''; const [bp, bf] = el.querySelectorAll('.bt button[data-k]');
+      bp.disabled = false; bp.onclick = ev => { ev.stopPropagation(); dl(bp, it.img[0], it.names[0], false); };
+      if (it.pdf[0]) { bf.disabled = false; bf.onclick = ev => { ev.stopPropagation(); dl(bf, it.pdf[0], it.names[0], true); }; }
+      el.onclick = ev => { hist.querySelectorAll('.pf-hi.on').forEach(x => x.classList.remove('on')); el.classList.add('on');
+        resultRight(it, `✦ <b>내 기록</b> · ${esc(el.querySelector('.hm b').textContent)}`);
+        if (ev && innerWidth <= 820) $('.pf-r').scrollIntoView({ behavior: 'smooth', block: 'start' }); };      // 휴대폰: 고르면 아래 이미지로
+    });
+    const first = hist.querySelector('.pf-hi:not(.gone)'); if (first) first.onclick();
+  }
+  function histClose() {
+    histOpen = false; hist.hidden = true; hist.innerHTML = ''; sub.hidden = out.hidden = false;
+    const s = job && job.state;
+    if (s === 'queued' || s === 'running') busyRight();
+    else if (s === 'ok' && out.querySelector('.pf-again')) resultRight(job, '✦ <b>완성된 브리핑</b> · 누르면 원본 크기로');
+    else { sampleView(); if (!out.querySelector('.pf-st')) form.hidden = false; }
+    if (s !== 'queued' && s !== 'running' && !out.querySelector('.pf-st')) { form.hidden = false; go.disabled = false; }
+  }
+  hb.onclick = () => histOpen ? histClose() : histView();
+  hcount();
+
   async function poll() {
     try { render(await call('/api/job?id=' + job.id)); }
     catch (e) { clearTimeout(timer); timer = setTimeout(poll, 4000); }
   }
   async function start() {
     const text = ta.value.trim(); if (!text) { ta.focus(); return; }
-    go.disabled = true; form.hidden = true; t0 = Date.now(); job = null;
+    reqText = text; go.disabled = true; form.hidden = true; t0 = Date.now(); job = null;
     aiView({ state: 'queued', msg: '' });
     try { await call('/api/ping'); }
     catch (e) { api = null; return fail('지금은 브리핑 컴퓨터가 꺼져 있어 만들 수 없습니다. 편집자에게 요청해 주세요.', text); }
