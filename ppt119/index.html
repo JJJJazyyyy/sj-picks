@@ -4,18 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>종목119 PPT 자동 정리</title>
+<title>종목119 PPT 만들기</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <style>
   :root { --navy:#0F1F3D; --navy2:#1B2F57; --red:#E5243B; --blue:#1E5BD8; --panel:#F2F4F8; --line:#DDE2EA; --text:#1B2333; --muted:#667085; --bg:#F7F8FB; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:Pretendard, "Malgun Gothic", sans-serif; -webkit-font-smoothing:antialiased; }
   .wrap { max-width:880px; margin:0 auto; padding:28px 16px 48px; }
-  header { display:flex; align-items:center; gap:16px; margin-bottom:22px; }
+  header { display:flex; align-items:center; gap:16px; margin-bottom:18px; }
   header img { height:46px; }
   header h1 { margin:0; font-size:24px; font-weight:800; color:var(--navy); letter-spacing:-0.02em; }
   header p { margin:4px 0 0; color:var(--muted); font-size:14px; }
+  .tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#E6EAF1; padding:5px; border-radius:14px; margin-bottom:14px; }
+  .tabs button { border:0; background:transparent; padding:12px 8px; border-radius:10px; font:inherit; font-weight:800; font-size:15px; color:var(--muted); cursor:pointer; }
+  .tabs button.on { background:#fff; color:var(--navy); box-shadow:0 2px 8px rgba(15,31,61,.08); }
   .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px; box-shadow:0 4px 18px rgba(15,31,61,.05); }
+  .sec + .sec { margin-top:22px; }
+  .sec h3 { margin:0 0 4px; font-size:16px; color:var(--navy); display:flex; align-items:center; gap:8px; }
+  .sec h3 i { font-style:normal; width:22px; height:22px; border-radius:6px; background:var(--navy); color:#fff; font-size:12px; display:grid; place-items:center; }
+  .sec .sub { margin:0 0 10px; color:var(--muted); font-size:13px; }
+  .list { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+  .item { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:11px; background:#fff; user-select:none; }
+  .item.off { background:var(--panel); }
+  .item.off .lb { color:#98A2B3; }
+  .item .hd { cursor:grab; color:#98A2B3; font-size:18px; line-height:1; padding:2px 4px; touch-action:none; }
+  .item input[type=checkbox] { width:19px; height:19px; accent-color:var(--navy); margin:0; flex:none; }
+  .item .lb { font-weight:700; color:var(--navy); font-size:14.5px; flex:1; min-width:0; }
+  .item .no { font-size:12px; font-weight:800; color:#fff; background:var(--red); border-radius:6px; padding:2px 6px; flex:none; }
+  .item.off .no { display:none; }
+  .item .x { border:0; background:none; color:#98A2B3; font-size:18px; cursor:pointer; padding:0 4px; }
+  .item.ghost { opacity:.4; }
+  .add { display:flex; gap:8px; margin-top:8px; }
+  .add input, .row input[type=text] { flex:1; min-width:0; border:1px solid var(--line); border-radius:10px; padding:11px 12px; font:inherit; font-size:14.5px; }
+  .add button { border:0; background:var(--panel); color:var(--navy); font:inherit; font-weight:800; border-radius:10px; padding:0 16px; cursor:pointer; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .chk { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700; color:var(--navy); cursor:pointer; }
+  .chk input { width:18px; height:18px; accent-color:var(--red); margin:0; }
+  .chat { border:1px solid var(--line); border-radius:14px; background:#fff; overflow:hidden; }
+  .chat:focus-within { border-color:var(--navy); box-shadow:0 0 0 1px var(--navy) inset; }
+  .chat textarea { width:100%; border:0; outline:0; resize:vertical; min-height:120px; padding:14px; font:inherit; font-size:15px; line-height:1.6; display:block; }
+  .chat .bar2 { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 10px 10px 14px; background:#FAFBFD; border-top:1px solid var(--line); }
+  .chat .bar2 span { color:var(--muted); font-size:12.5px; }
+  .send-btn { border:0; background:var(--red); color:#fff; font:inherit; font-weight:800; font-size:15px; border-radius:10px; padding:11px 18px; cursor:pointer; white-space:nowrap; }
+  .send-btn:disabled { background:#C9CFD9; cursor:not-allowed; }
+  .ex { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .ex button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 12px; font:inherit; font-size:13px; color:var(--navy); cursor:pointer; text-align:left; }
+  .ex button:hover { border-color:var(--navy); }
+  .ex b { color:var(--muted); font-size:12.5px; font-weight:600; width:100%; }
   .drop { border:2px dashed #C5CDDA; border-radius:14px; padding:34px 16px; text-align:center; cursor:pointer; transition:.15s; background:var(--panel); }
   .drop:hover, .drop.on { border-color:var(--navy); background:#E9EDF5; }
   .drop b { display:block; font-size:17px; color:var(--navy); margin-bottom:6px; }
@@ -47,27 +83,34 @@
   .logs b { color:#7F93B8; font-weight:400; margin-right:8px; }
   .bar { height:8px; background:var(--panel); border-radius:6px; overflow:hidden; margin-bottom:12px; }
   .bar div { height:100%; width:0; background:var(--navy); transition:.2s; }
-  .res h2 { margin:0 0 4px; font-size:20px; color:var(--navy); }
-  .res .sum { color:var(--muted); margin-bottom:16px; font-size:14px; }
-  .acts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0; }
+  .res h2 { margin:0 0 4px; font-size:20px; color:var(--navy); display:flex; align-items:center; gap:8px; }
+  .res h2 .v { font-size:12px; background:var(--red); color:#fff; border-radius:6px; padding:3px 7px; }
+  .res .sum { color:var(--muted); margin-bottom:12px; font-size:14px; }
+  .ainote { background:#EEF3FF; border:1px solid #C9D8FF; color:#1B3A7A; border-radius:12px; padding:10px 14px; font-size:13.5px; line-height:1.6; margin-bottom:12px; }
+  .acts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
   .acts .btn.main { margin:0; grid-column:1 / -1; background:var(--red); }
   .send { grid-column:1 / -1; display:flex; gap:8px; }
-  .send input { flex:1; min-width:0; border:1px solid var(--line); border-radius:12px; padding:0 14px; font:inherit; font-size:15px; }
   .send .btn { flex:1; }
   .send .btn:disabled { background:#8FCBE8; cursor:default; }
   .sent { grid-column:1 / -1; font-size:13px; color:#0B4F71; font-weight:600; margin-top:-4px; }
   .warn { background:#FFF6E0; border:1px solid #F3D48A; color:#6B4E00; border-radius:12px; padding:12px 14px; font-size:13.5px; line-height:1.6; margin-bottom:12px; }
   .gal { display:grid; gap:14px; }
   .shot { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; }
-  .shot .cap { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; font-size:13px; font-weight:700; color:var(--navy); background:var(--panel); }
-  .shot .cap button { border:0; background:#fff; border:1px solid var(--line); border-radius:8px; padding:4px 10px; font:inherit; font-size:12px; cursor:pointer; color:var(--muted); }
+  .shot .cap { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; font-size:13px; font-weight:700; color:var(--navy); background:var(--panel); }
+  .shot .cap span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .shot .cap button { border:0; background:#fff; border:1px solid var(--line); border-radius:8px; padding:4px 10px; font:inherit; font-size:12px; cursor:pointer; color:var(--muted); flex:none; }
   .shot img { display:block; width:100%; }
+  .rev { margin-top:18px; padding:16px; border-radius:14px; background:#F7F9FC; border:1px solid var(--line); }
+  .rev h3 { margin:0 0 6px; font-size:16px; color:var(--navy); }
+  .hist { display:grid; gap:6px; margin:10px 0; }
+  .hist div { justify-self:end; max-width:88%; background:var(--navy); color:#fff; border-radius:14px 14px 4px 14px; padding:8px 12px; font-size:13.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word; }
+  .hist div.first { background:#fff; color:var(--navy); border:1px solid var(--line); }
   .help { margin-top:18px; padding:16px; border-radius:14px; background:#EAF6FD; border:1px solid #BFE3F7; display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
   .help p { margin:0; font-size:14px; color:#0B4F71; font-weight:600; }
   .fail { text-align:center; padding:10px 0; }
   .fail h2 { color:var(--red); margin:0 0 8px; }
   .hide { display:none !important; }
-  @media (max-width:560px) { .acts { grid-template-columns:1fr; } header h1 { font-size:20px; } header img { height:38px; } .help { flex-direction:column; align-items:stretch; } .send { flex-direction:column; } .send input { padding:13px 14px; } }
+  @media (max-width:560px) { .acts { grid-template-columns:1fr; } header h1 { font-size:20px; } header img { height:38px; } .help { flex-direction:column; align-items:stretch; } .chat .bar2 span { display:none; } .row input[type=text] { flex:1 1 100%; } }
 </style>
 </head>
 <body>
@@ -75,13 +118,58 @@
   <header>
     <img src="logo119.png" alt="긴급진단! 종목119">
     <div>
-      <h1>PPT 자동 정리</h1>
-      <p>히든 종목 장을 화이트 리포트 디자인으로 바꿔 드려요. 나머지 장은 그대로 둡니다.</p>
+      <h1>종목119 PPT 만들기</h1>
+      <p>말로 요청하면 시황·히든 종목까지 한 번에 화이트 리포트 PPT로 만들어 드려요.</p>
     </div>
   </header>
 
-  <!-- 1. 올리기 -->
-  <section id="vUp" class="card">
+  <div class="tabs" id="tabs">
+    <button data-v="vMake" class="on">✦ 대화로 새로 만들기</button>
+    <button data-v="vUp">기존 PPT 정리하기</button>
+  </div>
+
+  <!-- A. 대화로 만들기 -->
+  <section id="vMake" class="card">
+    <div class="sec">
+      <h3><i>1</i>넣을 장 고르기</h3>
+      <p class="sub">체크한 장만 만들어요. 왼쪽 ⠿ 를 끌어서 순서를 바꿀 수 있어요.</p>
+      <ul id="secList" class="list"></ul>
+      <div class="add"><input id="addIn" maxlength="40" placeholder="장 직접 추가 (예: 오늘의 상한가 종목)"><button id="addBtn">+ 추가</button></div>
+    </div>
+    <div class="sec">
+      <h3><i>2</i>히든 종목</h3>
+      <p class="sub">비워 두면 요청 글에서 종목을 찾아요. 차트는 이 종목 일봉으로 그려요.</p>
+      <div class="row">
+        <input id="stock" type="text" maxlength="30" placeholder="예) 삼성전자 또는 005930">
+        <label class="chk"><input id="hideName" type="checkbox" checked>종목명 숨기기 (방송용)</label>
+      </div>
+    </div>
+    <div class="sec">
+      <h3><i>3</i>요청하기</h3>
+      <p class="sub">GPT에게 말하듯 편하게 적어 주세요. 장마다 원하는 내용을 써도 돼요.</p>
+      <div class="chat">
+        <textarea id="prompt" maxlength="4000" placeholder="예) 시황 페이지에 오늘 시황 간략히 작성해줘.&#10;히든 종목은 삼성전자인데 종목명은 언급하지 말고, 방송에서 전달할 내용으로 만들어줘.&#10;목표가는 21만5천원, 손절가는 17만6천원으로 해줘."></textarea>
+        <div class="bar2"><span>Enter = 줄바꿈 · Ctrl+Enter = 보내기</span><button id="makeGo" class="send-btn">✦ 만들기</button></div>
+      </div>
+      <div class="ex" id="exs">
+        <b>이렇게 써도 돼요 (누르면 입력돼요)</b>
+        <button>오늘 시황 간략히 써줘</button>
+        <button>히든 종목은 삼성전자, 종목명 언급하지 말고 방송용으로 만들어줘</button>
+        <button>리허설 종목: 1234님 두산에너빌리티 83,000원 20% / 4567님 한국화장품 6,500원 10%</button>
+        <button>매수가 18만5천~19만원, 목표가 21만5천원, 손절가 17만6천원</button>
+        <button>대응 전략은 보수적으로, 현금 비중 강조해줘</button>
+      </div>
+    </div>
+    <p class="note">실제 시세(한국투자증권)와 오늘 기사를 찾아 장마다 내용·방송 멘트(슬라이드 노트)까지 써요. 1~3분쯤 걸려요.<br>
+      만든 뒤에도 "3번 장 더 짧게"처럼 말로 계속 고칠 수 있어요.</p>
+    <div class="help hide offline" style="background:#FDECEE;border-color:#F5C2C9">
+      <p style="color:#8A1626">지금은 PPT 만드는 컴퓨터가 꺼져 있어요. 편집자에게 직접 요청해 주세요.</p>
+      <a class="btn tg" href="https://t.me/vuswlqwk" target="_blank" rel="noopener">텔레그램 @vuswlqwk</a>
+    </div>
+  </section>
+
+  <!-- B. 올려서 정리 -->
+  <section id="vUp" class="card hide">
     <div id="drop" class="drop">
       <b>PPT 파일을 끌어다 놓거나 눌러서 고르세요</b>
       <span>.pptx · 50MB 이하</span>
@@ -95,30 +183,25 @@
     <button id="go" class="btn main" disabled>✦ 디자인 정리 시작</button>
     <p class="note">AI가 원본 문구·숫자를 그대로 옮겨 새 디자인에 담고, 글꼴(Paperlogy)까지 파일 안에 넣어 저장해요. 한 파일에 2~4분쯤 걸려요.<br>
       올린 파일은 3일 뒤 자동으로 지워져요.</p>
-    <div id="offline" class="help hide" style="background:#FDECEE;border-color:#F5C2C9">
+    <div class="help hide offline" style="background:#FDECEE;border-color:#F5C2C9">
       <p style="color:#8A1626">지금은 변환 컴퓨터가 꺼져 있어요. 편집자에게 직접 요청해 주세요.</p>
       <a class="btn tg" href="https://t.me/vuswlqwk" target="_blank" rel="noopener">텔레그램 @vuswlqwk</a>
     </div>
   </section>
 
-  <!-- 2. 진행 -->
+  <!-- 진행 -->
   <section id="vRun" class="card hide">
-    <div id="msg" class="msg">파일 올리는 중</div>
+    <div id="msg" class="msg">준비 중</div>
     <div id="bar" class="bar"><div></div></div>
-    <ol class="steps" id="steps">
-      <li><i>1</i>파일 확인</li>
-      <li><i>2</i>원본 장 읽기</li>
-      <li><i>3</i>AI가 내용 정리</li>
-      <li><i>4</i>새 디자인 만들기</li>
-      <li><i>5</i>글꼴 포함 저장·미리보기</li>
-    </ol>
+    <ol class="steps" id="steps"></ol>
     <div id="logs" class="logs"></div>
   </section>
 
-  <!-- 3. 결과 -->
+  <!-- 결과 -->
   <section id="vRes" class="card res hide">
-    <h2>정리 완료</h2>
+    <h2><span id="resTitle">완료</span><span id="ver" class="v hide"></span></h2>
     <div id="sum" class="sum"></div>
+    <div id="aiNote" class="ainote hide"></div>
     <div id="warns"></div>
     <div class="acts">
       <a id="dl" class="btn main" href="#">PPT 내려받기</a>
@@ -127,30 +210,75 @@
       </div>
       <div id="sentMsg" class="sent hide"></div>
       <a id="fonts" class="btn sub" href="#">Paperlogy 글꼴 받기</a>
-      <button id="again" class="btn sub">다른 파일 정리하기</button>
+      <button id="again" class="btn sub">처음으로</button>
+    </div>
+    <div id="revBox" class="rev hide">
+      <h3>✎ 말로 고치기</h3>
+      <p class="sub" style="margin:0;color:var(--muted);font-size:13px">아래 미리보기를 보고 고칠 점을 적으면 새 버전을 만들어요. 장 번호로 말하면 정확해요.</p>
+      <div id="hist" class="hist"></div>
+      <div class="chat">
+        <textarea id="revIn" maxlength="4000" style="min-height:84px" placeholder="예) 2번 장 요약 더 짧게, 대응 전략은 관망 위주로&#10;예) 5번 장 핵심 포인트에 'HBM 공급 확대' 넣어줘&#10;예) 목표가 22만원으로 바꾸고 차트도 맞춰줘"></textarea>
+        <div class="bar2"><span>Ctrl+Enter = 보내기</span><button id="revGo" class="send-btn">✎ 수정하기</button></div>
+      </div>
     </div>
     <div class="help"><p>결과가 마음에 안 들거나 잘 안 됐나요? 편집자에게 직접 요청해 주세요.</p><a class="btn tg" href="https://t.me/vuswlqwk" target="_blank" rel="noopener">텔레그램으로 요청 @vuswlqwk</a></div>
     <div id="gal" class="gal" style="margin-top:16px"></div>
-    <p class="note">받은 파일을 열 때 위쪽 노란 줄의 '편집 사용'을 누르면 바로 고칠 수 있어요. 차트는 원본 그림을 그대로 넣었어요.</p>
+    <p class="note">받은 파일을 열 때 위쪽 노란 줄의 '편집 사용'을 누르면 바로 고칠 수 있어요. 방송 멘트는 각 장의 슬라이드 노트에 있어요.</p>
   </section>
 
-  <!-- 4. 실패 -->
+  <!-- 실패 -->
   <section id="vFail" class="card hide">
     <div class="fail">
-      <h2>정리하지 못했어요</h2>
+      <h2>만들지 못했어요</h2>
       <p id="why" style="color:var(--muted);margin:0 0 14px"></p>
       <button id="again2" class="btn sub">다시 해 보기</button>
     </div>
-    <div class="help"><p>편집자에게 파일을 보내 직접 요청해 주세요.</p><a class="btn tg" href="https://t.me/vuswlqwk" target="_blank" rel="noopener">텔레그램으로 요청 @vuswlqwk</a></div>
+    <div class="help"><p>편집자에게 직접 요청해 주세요.</p><a class="btn tg" href="https://t.me/vuswlqwk" target="_blank" rel="noopener">텔레그램으로 요청 @vuswlqwk</a></div>
   </section>
-
 </div>
 
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  let API = "", file = null, timer = null;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let API = "", file = null, timer = null, tab = "vMake", cur = null;
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
+  // ── 장 목록 ──
+  const DEFAULT = [
+    ["cover", "표지", 1], ["market", "오늘의 시황 (국내 증시 마감)", 1], ["themes", "주도 테마·특징주", 0], ["us", "미국·해외 증시", 0],
+    ["strategy", "시장 전망·대응 전략", 0], ["rehearsal", "리허설 종목 (표)", 0], ["hidden_cover", "히든 종목 코너 표지", 0],
+    ["hidden", "히든 종목 한눈에 (가격·차트·핵심)", 1], ["hidden_chart", "히든 종목 큰 차트", 1], ["hidden_biz", "히든 종목 사업·경쟁력", 1],
+    ["hidden_check", "히든 종목 체크포인트·모멘텀", 1], ["hidden_perf", "히든 종목 실적·가치", 0], ["hidden_plan", "히든 종목 매매 전략", 0],
+    ["blank", "빈 배경 (화면 합성용)", 0], ["ending", "마무리·유의사항", 0],
+  ].map(([id, label, on]) => ({ id, label, on: !!on }));
+  let secs = store.get("ppt119.secs");
+  if (!Array.isArray(secs) || !secs.length) secs = DEFAULT;
+  else for (const d of DEFAULT) if (!secs.some((s) => s.id === d.id)) secs.push({ ...d, on: false });
+  function renderSecs() {
+    let n = 0;
+    $("secList").innerHTML = secs.map((s, i) => `<li class="item${s.on ? "" : " off"}" data-i="${i}"><span class="hd" title="끌어서 순서 바꾸기">⠿</span>` +
+      `<input type="checkbox" ${s.on ? "checked" : ""}><span class="lb">${esc(s.label)}</span>${s.on ? `<span class="no">${++n}번</span>` : ""}` +
+      (s.id === "custom" ? `<button class="x" title="지우기">×</button>` : "") + `</li>`).join("");
+    $("secList").querySelectorAll(".item").forEach((li) => {
+      const i = +li.dataset.i;
+      li.querySelector("input").onchange = (e) => { secs[i].on = e.target.checked; save(); };
+      const x = li.querySelector(".x"); if (x) x.onclick = () => { secs.splice(i, 1); save(); };
+    });
+  }
+  const save = () => { store.set("ppt119.secs", secs); renderSecs(); };
+  renderSecs();
+  if (window.Sortable) Sortable.create($("secList"), { handle: ".hd", animation: 150, ghostClass: "ghost",
+    onEnd: (e) => { const [m] = secs.splice(e.oldIndex, 1); secs.splice(e.newIndex, 0, m); save(); } });
+  $("addBtn").onclick = () => { const t = $("addIn").value.trim(); if (!t) return; secs.push({ id: "custom", label: t, on: true }); $("addIn").value = ""; save(); };
+  $("addIn").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("addBtn").click(); } };
+  const hideSaved = store.get("ppt119.hide"); if (hideSaved === false) $("hideName").checked = false;
+  $("hideName").onchange = () => store.set("ppt119.hide", $("hideName").checked);
+  $("exs").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    const t = $("prompt"); t.value = (t.value.trim() ? t.value.trim() + "\n" : "") + b.textContent; t.focus();
+  });
+
+  // ── 공통 ──
   async function base() {
     if (location.hostname.endsWith("github.io")) {
       const r = await fetch("../data/ppt119.json?t=" + Date.now(), { cache: "no-store" });
@@ -158,16 +286,66 @@
     }
   }
   async function ping() {
-    try {
-      await base();
-      const r = await fetch(API + "/api/ping", { cache: "no-store" });
-      if (!r.ok) throw 0;
-      $("offline").classList.add("hide");
-    } catch (e) { $("offline").classList.remove("hide"); }
+    try { await base(); const r = await fetch(API + "/api/ping", { cache: "no-store" }); if (!r.ok) throw 0;
+      document.querySelectorAll(".offline").forEach((e) => e.classList.add("hide"));
+    } catch (e) { document.querySelectorAll(".offline").forEach((e) => e.classList.remove("hide")); }
   }
-  const show = (v) => { for (const id of ["vUp", "vRun", "vRes", "vFail"]) $(id).classList.toggle("hide", id !== v); };
+  const VIEWS = ["vMake", "vUp", "vRun", "vRes", "vFail"];
+  const show = (v) => { for (const id of VIEWS) $(id).classList.toggle("hide", id !== v); $("tabs").classList.toggle("hide", !(v === "vMake" || v === "vUp")); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  $("tabs").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    tab = b.dataset.v; $("tabs").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); show(tab);
+  });
+  const STEPS = { upload: ["파일 확인", "원본 장 읽기", "AI가 내용 정리", "새 디자인 만들기", "글꼴 포함 저장·미리보기"],
+    make: ["시세 자료 모으기", "AI가 기사 찾고 내용 쓰기", "차트·장 만들기", "글꼴 포함 저장·미리보기"] };
+  function startRun(kind, msg) {
+    show("vRun"); $("msg").textContent = msg; $("logs").innerHTML = "";
+    $("steps").innerHTML = STEPS[kind === "upload" ? "upload" : "make"].map((t, i) => `<li><i>${i + 1}</i>${t}</li>`).join("");
+    $("bar").classList.toggle("hide", kind !== "upload"); $("bar").firstElementChild.style.width = "0"; setStep(-1);
+  }
+  function setStep(n) { [...$("steps").children].forEach((li, i) => { li.className = i < n ? "done" : i === n ? "now" : ""; }); }
+  function poll(id) {
+    clearTimeout(timer);
+    fetch(API + "/api/job?id=" + id, { cache: "no-store" }).then((r) => r.json()).then((j) => {
+      $("msg").textContent = j.state === "queued" ? `대기 중 (앞에 ${Math.max(0, j.pos - 1)}건)` : j.msg;
+      setStep(j.step);
+      $("logs").innerHTML = (j.logs || []).map(([t, m]) => `<div><b>${t}</b>${esc(m)}</div>`).join("");
+      $("logs").scrollTop = 1e9;
+      if (j.state === "ok") return done(j);
+      if (j.state === "fail") return fail(j.reason);
+      timer = setTimeout(() => poll(id), 1500);
+    }).catch(() => { timer = setTimeout(() => poll(id), 3000); });
+  }
+  async function postJSON(path, body) {
+    await base();
+    const r = await fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "보내지 못했어요.");
+    return d;
+  }
 
-  // 파일 고르기
+  // ── 만들기 ──
+  $("makeGo").onclick = async () => {
+    const on = secs.filter((s) => s.on);
+    if (!on.length) return alert("넣을 장을 하나 이상 골라 주세요.");
+    const prompt = $("prompt").value.trim();
+    startRun("make", "요청 보내는 중");
+    try {
+      const j = await postJSON("/api/make", { sections: on.map((s) => ({ id: s.id, label: s.label })), prompt, stock: $("stock").value.trim(), hide: $("hideName").checked });
+      poll(j.id);
+    } catch (e) { fail(e.message || "PPT 만드는 컴퓨터에 연결하지 못했어요. 컴퓨터가 꺼져 있을 수 있어요."); }
+  };
+  $("prompt").onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("makeGo").click(); } };
+  $("revGo").onclick = async () => {
+    const t = $("revIn").value.trim();
+    if (!t) return $("revIn").focus();
+    if (!cur) return;
+    startRun("make", "수정 요청 보내는 중");
+    try { const j = await postJSON("/api/revise", { id: cur.id, prompt: t }); $("revIn").value = ""; poll(j.id); }
+    catch (e) { fail(e.message); }
+  };
+  $("revIn").onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("revGo").click(); } };
+
+  // ── 올려서 정리 ──
   const pick = (f) => {
     if (!f) return;
     if (!/\.pptx$/i.test(f.name)) { alert(".pptx 파일만 올릴 수 있어요."); return; }
@@ -180,19 +358,17 @@
   $("drop").ondragleave = () => $("drop").classList.remove("on");
   $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("on"); pick(e.dataTransfer.files[0]); };
   document.querySelectorAll("input[name=m]").forEach((r) => r.onchange = () => {
-    $("oAuto").classList.toggle("sel", r.value === "auto" && r.checked || document.querySelector("input[value=auto]").checked);
+    $("oAuto").classList.toggle("sel", document.querySelector("input[value=auto]").checked);
     $("oPick").classList.toggle("sel", document.querySelector("input[value=pick]").checked);
     if (document.querySelector("input[value=pick]").checked) $("nums").focus();
   });
   $("nums").onfocus = () => { document.querySelector("input[value=pick]").checked = true; $("oPick").classList.add("sel"); $("oAuto").classList.remove("sel"); };
-
-  // 올리기
   $("go").onclick = async () => {
     if (!file) return;
     const pickMode = document.querySelector("input[value=pick]").checked;
     const sl = pickMode ? $("nums").value.trim() : "auto";
     if (pickMode && !/^[\d\s,~\-]+$/.test(sl)) { alert("장 번호를 예) 6-10 또는 3,4 처럼 적어 주세요."); return; }
-    show("vRun"); $("msg").textContent = "파일 올리는 중"; $("logs").innerHTML = ""; setStep(-1);
+    startRun("upload", "파일 올리는 중");
     try { await base(); } catch (e) { return fail("변환 컴퓨터에 연결하지 못했어요."); }
     const x = new XMLHttpRequest();
     x.open("POST", API + "/api/upload");
@@ -209,26 +385,17 @@
     x.send(file);
   };
 
-  function setStep(n) {
-    [...$("steps").children].forEach((li, i) => { li.className = i < n ? "done" : i === n ? "now" : ""; });
-  }
-  function poll(id) {
-    clearTimeout(timer);
-    fetch(API + "/api/job?id=" + id, { cache: "no-store" }).then((r) => r.json()).then((j) => {
-      $("msg").textContent = j.state === "queued" ? `대기 중 (앞에 ${Math.max(0, j.pos - 1)}건)` : j.msg;
-      setStep(j.step);
-      $("logs").innerHTML = (j.logs || []).map(([t, m]) => `<div><b>${t}</b>${esc(m)}</div>`).join("");
-      $("logs").scrollTop = 1e9;
-      if (j.state === "ok") return done(j);
-      if (j.state === "fail") return fail(j.reason);
-      timer = setTimeout(() => poll(id), 1500);
-    }).catch(() => { timer = setTimeout(() => poll(id), 3000); });
-  }
+  // ── 결과 ──
   function done(j) {
-    show("vRes");
-    $("sum").textContent = `${j.changed.length}장 바꿨어요 (${j.changed.join(", ")}번) · 나머지 ${j.total - j.changed.length}장은 원본 그대로`;
+    cur = j; show("vRes");
+    const made = j.kind !== "upload";
+    $("resTitle").textContent = made ? "PPT 완성" : "정리 완료";
+    $("ver").classList.toggle("hide", !made || j.version < 2); $("ver").textContent = `수정 ${j.version - 1}`;
+    $("sum").textContent = made ? `${j.total}장을 만들었어요 · 파일 ${j.fname}` : `${j.changed.length}장 바꿨어요 (${j.changed.join(", ")}번) · 나머지 ${j.total - j.changed.length}장은 원본 그대로`;
+    $("aiNote").classList.toggle("hide", !j.note); $("aiNote").textContent = j.note ? "AI 메모 · " + j.note : "";
     $("dl").href = API + "/" + j.file;
     $("fonts").href = API + "/fonts.zip";
+    $("warns").innerHTML = (j.warn || []).map((w) => `<div class="warn">${esc(w)}</div>`).join("");
     $("sendBox").classList.toggle("hide", !j.tg_on);
     $("sentMsg").classList.add("hide");
     $("tgSend").disabled = !!j.sent; $("tgSend").textContent = j.sent ? "✓ 텔레그램 방으로 보냄" : "✈ 텔레그램 방으로 보내기";
@@ -239,22 +406,25 @@
         .then(({ ok, d }) => {
           if (!ok) throw new Error(d.error || "보내지 못했어요.");
           b.textContent = "✓ 텔레그램 방으로 보냄";
-          $("sentMsg").textContent = "PPT 파일을 텔레그램 방에 올렸어요.";
-          $("sentMsg").classList.remove("hide");
+          $("sentMsg").textContent = "PPT 파일을 텔레그램 방에 올렸어요."; $("sentMsg").classList.remove("hide");
         })
         .catch((e) => { b.disabled = false; b.textContent = "✈ 텔레그램 방으로 보내기"; alert(e.message || "보내지 못했어요."); });
     };
-    $("warns").innerHTML = (j.warn || []).map((w) => `<div class="warn">${esc(w)}</div>`).join("");
-    $("gal").innerHTML = j.changed.map((n, i) => `<div class="shot"><div class="cap"><span>${n}번 장</span><button data-i="${i}">원본 보기</button></div><img src="${API}/${j.after[i]}" data-a="${API}/${j.after[i]}" data-b="${API}/${j.before[i]}" alt="${n}번 장"></div>`).join("");
+    $("revBox").classList.toggle("hide", !made);
+    $("hist").innerHTML = (j.history || []).map((h, i) => `<div class="${i === 0 && j.version >= 1 && h ? "first" : ""}">${esc(h)}</div>`).join("");
+    $("gal").innerHTML = j.changed.map((n, i) => {
+      const title = made ? (j.titles[i] || "") : "";
+      const btn = made ? "" : `<button data-i="${i}">원본 보기</button>`;
+      return `<div class="shot"><div class="cap"><span>${n}번 장${title ? " · " + esc(title) : ""}</span>${btn}</div><img loading="lazy" src="${API}/${j.after[i]}" data-a="${API}/${j.after[i]}" data-b="${made ? "" : API + "/" + j.before[i]}" alt="${n}번 장"></div>`;
+    }).join("");
     $("gal").querySelectorAll("button").forEach((b) => b.onclick = () => {
       const img = b.closest(".shot").querySelector("img"), orig = img.src === img.dataset.b;
       img.src = orig ? img.dataset.a : img.dataset.b; b.textContent = orig ? "원본 보기" : "새 디자인 보기";
     });
   }
   function fail(why) { show("vFail"); $("why").textContent = why || "알 수 없는 오류"; }
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const reset = () => { file = null; $("fn").textContent = ""; $("go").disabled = true; $("file").value = ""; $("bar").classList.remove("hide"); $("bar").firstElementChild.style.width = "0"; show("vUp"); ping(); };
-  $("again").onclick = reset; $("again2").onclick = reset;
+  const reset = () => { file = null; cur = null; $("fn").textContent = ""; $("go").disabled = true; $("file").value = ""; show(tab); ping(); };
+  $("again").onclick = reset; $("again2").onclick = () => (cur ? done(cur) : reset());
   ping();
   window.ppt119 = { poll, show, done };
 })();
