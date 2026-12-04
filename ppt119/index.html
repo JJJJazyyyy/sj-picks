@@ -51,6 +51,11 @@
   .res .sum { color:var(--muted); margin-bottom:16px; font-size:14px; }
   .acts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0; }
   .acts .btn.main { margin:0; grid-column:1 / -1; background:var(--red); }
+  .send { grid-column:1 / -1; display:flex; gap:8px; }
+  .send input { flex:1; min-width:0; border:1px solid var(--line); border-radius:12px; padding:0 14px; font:inherit; font-size:15px; }
+  .send .btn { flex:0 0 auto; }
+  .send .btn:disabled { background:#8FCBE8; cursor:default; }
+  .sent { grid-column:1 / -1; font-size:13px; color:#0B4F71; font-weight:600; margin-top:-4px; }
   .warn { background:#FFF6E0; border:1px solid #F3D48A; color:#6B4E00; border-radius:12px; padding:12px 14px; font-size:13.5px; line-height:1.6; margin-bottom:12px; }
   .gal { display:grid; gap:14px; }
   .shot { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; }
@@ -62,7 +67,7 @@
   .fail { text-align:center; padding:10px 0; }
   .fail h2 { color:var(--red); margin:0 0 8px; }
   .hide { display:none !important; }
-  @media (max-width:560px) { .acts { grid-template-columns:1fr; } header h1 { font-size:20px; } header img { height:38px; } .help { flex-direction:column; align-items:stretch; } }
+  @media (max-width:560px) { .acts { grid-template-columns:1fr; } header h1 { font-size:20px; } header img { height:38px; } .help { flex-direction:column; align-items:stretch; } .send { flex-direction:column; } .send input { padding:13px 14px; } }
 </style>
 </head>
 <body>
@@ -117,6 +122,11 @@
     <div id="warns"></div>
     <div class="acts">
       <a id="dl" class="btn main" href="#">PPT 내려받기</a>
+      <div id="sendBox" class="send hide">
+        <input id="sender" maxlength="30" placeholder="보내는 분 이름 (선택)">
+        <button id="tgSend" class="btn tg">✈ 텔레그램 방으로 보내기</button>
+      </div>
+      <div id="sentMsg" class="sent hide"></div>
       <a id="fonts" class="btn sub" href="#">Paperlogy 글꼴 받기</a>
       <button id="again" class="btn sub">다른 파일 정리하기</button>
     </div>
@@ -220,6 +230,21 @@
     $("sum").textContent = `${j.changed.length}장 바꿨어요 (${j.changed.join(", ")}번) · 나머지 ${j.total - j.changed.length}장은 원본 그대로`;
     $("dl").href = API + "/" + j.file;
     $("fonts").href = API + "/fonts.zip";
+    $("sendBox").classList.toggle("hide", !j.tg_on);
+    $("sentMsg").classList.add("hide");
+    $("tgSend").disabled = !!j.sent; $("tgSend").textContent = j.sent ? "✓ 텔레그램 방으로 보냄" : "✈ 텔레그램 방으로 보내기";
+    $("tgSend").onclick = () => {
+      const b = $("tgSend"); b.disabled = true; b.textContent = "보내는 중…";
+      fetch(API + "/api/send?id=" + j.id, { method: "POST", headers: { "X-Sender": encodeURIComponent($("sender").value.trim()) } })
+        .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
+        .then(({ ok, d }) => {
+          if (!ok) throw new Error(d.error || "보내지 못했어요.");
+          b.textContent = "✓ 텔레그램 방으로 보냄";
+          $("sentMsg").textContent = "바꾼 장 미리보기와 PPT 파일을 텔레그램 방에 올렸어요.";
+          $("sentMsg").classList.remove("hide");
+        })
+        .catch((e) => { b.disabled = false; b.textContent = "✈ 텔레그램 방으로 보내기"; alert(e.message || "보내지 못했어요."); });
+    };
     $("warns").innerHTML = (j.warn || []).map((w) => `<div class="warn">${esc(w)}</div>`).join("");
     $("gal").innerHTML = j.changed.map((n, i) => `<div class="shot"><div class="cap"><span>${n}번 장</span><button data-i="${i}">원본 보기</button></div><img src="${API}/${j.after[i]}" data-a="${API}/${j.after[i]}" data-b="${API}/${j.before[i]}" alt="${n}번 장"></div>`).join("");
     $("gal").querySelectorAll("button").forEach((b) => b.onclick = () => {
@@ -232,7 +257,7 @@
   const reset = () => { file = null; $("fn").textContent = ""; $("go").disabled = true; $("file").value = ""; $("bar").classList.remove("hide"); $("bar").firstElementChild.style.width = "0"; show("vUp"); ping(); };
   $("again").onclick = reset; $("again2").onclick = reset;
   ping();
-  window.ppt119 = { poll, show };
+  window.ppt119 = { poll, show, done };
 })();
 </script>
 </body>
