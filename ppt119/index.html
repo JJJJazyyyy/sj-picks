@@ -53,7 +53,7 @@
   .acts .btn.main { margin:0; grid-column:1 / -1; background:var(--red); }
   .send { grid-column:1 / -1; display:flex; gap:8px; }
   .send input { flex:1; min-width:0; border:1px solid var(--line); border-radius:12px; padding:0 14px; font:inherit; font-size:15px; }
-  .send .btn { flex:0 0 auto; }
+  .send .btn { flex:1; }
   .send .btn:disabled { background:#8FCBE8; cursor:default; }
   .sent { grid-column:1 / -1; font-size:13px; color:#0B4F71; font-weight:600; margin-top:-4px; }
   .warn { background:#FFF6E0; border:1px solid #F3D48A; color:#6B4E00; border-radius:12px; padding:12px 14px; font-size:13.5px; line-height:1.6; margin-bottom:12px; }
@@ -123,7 +123,6 @@
     <div class="acts">
       <a id="dl" class="btn main" href="#">PPT 내려받기</a>
       <div id="sendBox" class="send hide">
-        <input id="sender" maxlength="30" placeholder="보내는 분 이름 (선택)">
         <button id="tgSend" class="btn tg">✈ 텔레그램 방으로 보내기</button>
       </div>
       <div id="sentMsg" class="sent hide"></div>
@@ -235,12 +234,12 @@
     $("tgSend").disabled = !!j.sent; $("tgSend").textContent = j.sent ? "✓ 텔레그램 방으로 보냄" : "✈ 텔레그램 방으로 보내기";
     $("tgSend").onclick = () => {
       const b = $("tgSend"); b.disabled = true; b.textContent = "보내는 중…";
-      fetch(API + "/api/send?id=" + j.id, { method: "POST", headers: { "X-Sender": encodeURIComponent($("sender").value.trim()) } })
+      fetch(API + "/api/send?id=" + j.id, { method: "POST" })
         .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
         .then(({ ok, d }) => {
           if (!ok) throw new Error(d.error || "보내지 못했어요.");
           b.textContent = "✓ 텔레그램 방으로 보냄";
-          $("sentMsg").textContent = "바꾼 장 미리보기와 PPT 파일을 텔레그램 방에 올렸어요.";
+          $("sentMsg").textContent = "PPT 파일을 텔레그램 방에 올렸어요.";
           $("sentMsg").classList.remove("hide");
         })
         .catch((e) => { b.disabled = false; b.textContent = "✈ 텔레그램 방으로 보내기"; alert(e.message || "보내지 못했어요."); });
