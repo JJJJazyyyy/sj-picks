@@ -205,11 +205,7 @@
       <div id="fn" class="fn"></div>
     </div>
     <input id="file" type="file" accept=".pptx" hidden>
-    <div class="opts">
-      <label class="opt sel" data-m="all"><input type="radio" name="m" value="all" checked><span class="t">전체 다시 만들기</span><span class="d">표지·시황·히든·빈 배경까지 모든 장을 화이트 리포트로 새로</span></label>
-      <label class="opt" data-m="auto"><input type="radio" name="m" value="auto"><span class="t">히든 종목 장만</span><span class="d">'히든' 장과 이어지는 설명 장만 바꾸고 나머지는 그대로</span></label>
-      <label class="opt" data-m="pick"><input type="radio" name="m" value="pick"><span class="t">장 번호 직접 지정</span><input id="nums" type="text" placeholder="예) 6-10 또는 3,4" inputmode="numeric"></label>
-    </div>
+    <p class="note" style="margin:12px 2px 0;font-size:13.5px;color:var(--navy);font-weight:600">표지·시황·히든·빈 배경까지 모든 장을 화이트 리포트 디자인으로 새로 만들어요.</p>
     <div class="sec" style="margin-top:16px">
       <h3><i>✎</i>추가 요청 (선택)</h3>
       <p class="sub">원하는 점을 말하듯 적어 주세요. 비워 두면 원본 문구·숫자를 그대로 옮겨요.</p>
@@ -441,18 +437,12 @@
   $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("on"); };
   $("drop").ondragleave = () => $("drop").classList.remove("on");
   $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("on"); pick(e.dataTransfer.files[0]); };
-  const mode = () => (document.querySelector("input[name=m]:checked") || {}).value || "all";
-  const markOpt = () => document.querySelectorAll(".opt[data-m]").forEach((o) => o.classList.toggle("sel", o.dataset.m === mode()));
-  document.querySelectorAll("input[name=m]").forEach((r) => r.onchange = () => { markOpt(); if (mode() === "pick") $("nums").focus(); });
-  $("nums").onfocus = () => { document.querySelector("input[value=pick]").checked = true; markOpt(); };
   $("upEx").querySelectorAll("button").forEach((b) => b.onclick = () => {
     const t = $("upPrompt"); t.value = (t.value.trim() ? t.value.trim() + "\n" : "") + b.textContent; t.focus();
   });
   $("go").onclick = async () => {
     if (!file) return;
-    const pickMode = mode() === "pick";
-    const sl = pickMode ? $("nums").value.trim() : mode();
-    if (pickMode && !/^[\d\s,~\-]+$/.test(sl)) { alert("장 번호를 예) 6-10 또는 3,4 처럼 적어 주세요."); return; }
+    const sl = "all";
     startRun("upload", "파일 올리는 중");
     try { await base(); } catch (e) { return fail("변환 컴퓨터에 연결하지 못했어요."); }
     const x = new XMLHttpRequest();
