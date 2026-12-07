@@ -11,7 +11,7 @@
   :root { --navy:#0F1F3D; --navy2:#1B2F57; --red:#E5243B; --blue:#1E5BD8; --panel:#F2F4F8; --line:#DDE2EA; --text:#1B2333; --muted:#667085; --bg:#F7F8FB; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:Pretendard, "Malgun Gothic", sans-serif; -webkit-font-smoothing:antialiased; }
-  .wrap { max-width:1440px; margin:0 auto; padding:28px 16px 48px; }
+  .wrap { max-width:1680px; margin:0 auto; padding:28px 16px 48px; }
   header { display:flex; align-items:center; gap:16px; margin-bottom:18px; }
   header img { height:46px; }
   header h1 { margin:0; font-size:24px; font-weight:800; color:var(--navy); letter-spacing:-0.02em; }
@@ -72,6 +72,100 @@
   body.s2 .h3 > .colList { background:#FAFAFB; border-top-color:#8A97AD; }
   body.s2 .h3 > .pv { background:#FFF8F8; border-top-color:var(--red); }
   body.s2 .colReq .sec + .sec { margin-top:18px; padding-top:16px; border-top:1px dashed #C9D3E6; }
+  .tabs button { display:flex; align-items:center; justify-content:center; gap:10px; }
+  .tabs .tt { display:flex; flex-direction:column; align-items:flex-start; text-align:left; }
+  .tabs .tt b { font-weight:800; }
+  .tabs .tt small, .tabs .ti { display:none; }
+  /* 상단 버튼 — T1: 큰 카드 버튼 */
+  body.t1 .tabs { background:transparent; padding:0; gap:14px; }
+  body.t1 .tabs button { background:#fff; border:2px solid var(--line); border-radius:16px; padding:18px 22px; justify-content:flex-start; color:var(--navy); box-shadow:0 4px 14px rgba(15,31,61,.06); }
+  body.t1 .tabs button .ti { display:grid; place-items:center; width:46px; height:46px; border-radius:12px; background:var(--panel); font-size:22px; flex:none; }
+  body.t1 .tabs button .tt b { font-size:19px; }
+  body.t1 .tabs button .tt small { display:block; font-size:13.5px; font-weight:500; color:var(--muted); margin-top:3px; }
+  body.t1 .tabs button.on { background:var(--navy); border-color:var(--navy); color:#fff; box-shadow:0 8px 22px rgba(15,31,61,.25); }
+  body.t1 .tabs button.on .ti { background:var(--red); color:#fff; }
+  body.t1 .tabs button.on .tt small { color:#B9C4DA; }
+  /* T2: 굵은 탭 바 */
+  body.t2 .tabs { background:#fff; border:1px solid var(--line); padding:6px; border-radius:16px; }
+  body.t2 .tabs button { padding:17px 10px; font-size:19px; color:#7A869C; border-radius:12px; }
+  body.t2 .tabs button .ti { display:inline; font-size:20px; }
+  body.t2 .tabs button.on { background:var(--red); color:#fff; box-shadow:0 6px 18px rgba(229,36,59,.3); }
+  /* T3: 남색 머리띠 */
+  body.t3 header { background:linear-gradient(135deg,#14284F,#0A162E); border-radius:18px 18px 0 0; padding:18px 22px; margin-bottom:0; }
+  body.t3 header h1 { color:#fff; } body.t3 header p { color:#B9C4DA; }
+  body.t3 .tabs { background:linear-gradient(135deg,#14284F,#0A162E); border-radius:0 0 18px 18px; padding:0 22px 18px; gap:12px; margin-bottom:16px; }
+  body.t3 .tabs button { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); color:#D5DEEE; padding:15px 12px; font-size:18px; border-radius:12px; }
+  body.t3 .tabs button .ti { display:inline; font-size:19px; }
+  body.t3 .tabs button.on { background:#fff; color:var(--navy); border-color:#fff; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+  body.t3 .tabs button.on .ti { color:var(--red); }
+  @media (max-width:560px) { body.t1 .tabs { grid-template-columns:1fr; } body.t1 .tabs .tt small { display:none; } }
+  .tabs .tg { display:none; }
+  .wrap { position:relative; }
+  /* T4: 강조 테두리 카드 */
+  body.t4 .tabs { background:transparent; padding:0; gap:16px; }
+  body.t4 .tabs button { justify-content:flex-start; gap:16px; background:#fff; border:2px solid var(--line); border-radius:18px; padding:20px 24px; color:#7A869C; }
+  body.t4 .tabs .ti { display:block; font-size:34px; filter:grayscale(1); opacity:.6; }
+  body.t4 .tabs .tg { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--panel); font-weight:900; font-size:14px; color:#7A869C; flex:none; order:-1; }
+  body.t4 .tabs .tt b { font-size:21px; }
+  body.t4 .tabs .tt small { display:block; font-size:14px; font-weight:500; margin-top:3px; }
+  body.t4 .tabs button.on { border-color:var(--red); background:#FFF5F6; color:var(--navy); box-shadow:0 0 0 3px rgba(229,36,59,.12); }
+  body.t4 .tabs button.on .ti { filter:none; opacity:1; }
+  body.t4 .tabs button.on .tg { background:var(--red); color:#fff; }
+  body.t4 .tabs button.on .tt small { color:var(--red); }
+  /* T5: 제목 옆 큰 토글 */
+  body.t5 header { min-height:64px; }
+  body.t5 .tabs { position:absolute; top:22px; right:16px; width:min(640px, 55%); background:var(--navy); padding:6px; border-radius:999px; gap:6px; }
+  body.t5 .tabs button { border-radius:999px; padding:14px 18px; font-size:17px; color:#AFC0DD; }
+  body.t5 .tabs .ti { display:inline; font-size:18px; }
+  body.t5 .tabs button.on { background:#fff; color:var(--navy); box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  body.t5 #vMake, body.t5 #vUp { margin-top:8px; }
+  /* T6: 큰 아이콘 원형 버튼 */
+  body.t6 .tabs { background:transparent; padding:0; gap:18px; }
+  body.t6 .tabs button { flex-direction:column; gap:8px; padding:20px 12px 18px; background:#fff; border:1px solid var(--line); border-radius:20px; color:var(--navy); position:relative; }
+  body.t6 .tabs .ti { display:grid; place-items:center; width:64px; height:64px; border-radius:50%; background:var(--panel); font-size:30px; }
+  body.t6 .tabs .tt { align-items:center; text-align:center; }
+  body.t6 .tabs .tt b { font-size:20px; }
+  body.t6 .tabs .tt small { display:block; font-size:13.5px; font-weight:500; color:var(--muted); margin-top:2px; }
+  body.t6 .tabs button.on { background:linear-gradient(135deg,#E5243B,#B3122A); border-color:transparent; color:#fff; box-shadow:0 10px 26px rgba(229,36,59,.32); }
+  body.t6 .tabs button.on .ti { background:rgba(255,255,255,.18); }
+  body.t6 .tabs button.on .tt small { color:#FFD9DE; }
+  body.t6 .tabs button.on::after { content:"✓"; position:absolute; top:12px; right:14px; width:26px; height:26px; border-radius:50%; background:#fff; color:var(--red); font-weight:900; display:grid; place-items:center; font-size:14px; }
+  /* T7: 왼쪽 세로 메뉴 */
+  @media (min-width:1000px) {
+    body.t7 .wrap { display:grid; grid-template-columns:230px minmax(0,1fr); column-gap:20px; align-items:start; }
+    body.t7 header { grid-column:1 / -1; }
+    body.t7 .tabs { grid-column:1; grid-row:2 / span 6; position:sticky; top:12px; display:flex; flex-direction:column; background:var(--navy); padding:10px; border-radius:18px; gap:8px; }
+    body.t7 .tabs button { flex-direction:column; align-items:flex-start; gap:6px; padding:16px; color:#AFC0DD; border-radius:12px; text-align:left; }
+    body.t7 .tabs .ti { display:block; font-size:28px; }
+    body.t7 .tabs .tt b { font-size:18px; }
+    body.t7 .tabs .tt small { display:block; font-size:12.5px; font-weight:500; margin-top:3px; color:#8A9BBA; white-space:normal; }
+    body.t7 .tabs button.on { background:#fff; color:var(--navy); }
+    body.t7 .tabs button.on .tt small { color:var(--muted); }
+    body.t7 .tabs button.on b::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--red); margin-right:7px; vertical-align:2px; }
+    body.t7 #vMake, body.t7 #vUp, body.t7 #vRun, body.t7 #vRes, body.t7 #vFail { grid-column:2; }
+  }
+  /* T5 변형 (c1~c6) */
+  body.t5.c2 .tabs { background:#fff; border:1px solid var(--line); box-shadow:0 4px 16px rgba(15,31,61,.08); }
+  body.t5.c2 .tabs button { color:#7A869C; }
+  body.t5.c2 .tabs button.on { background:var(--red); color:#fff; box-shadow:0 6px 16px rgba(229,36,59,.35); }
+  body.t5.c3 .tabs { background:linear-gradient(135deg,#1B3466,#0A162E); box-shadow:0 8px 24px rgba(10,22,46,.3); }
+  body.t5.c3 .tabs button.on { background:linear-gradient(135deg,#FF4A5E,#D9152E); color:#fff; box-shadow:0 6px 16px rgba(229,36,59,.45); }
+  body.t5.c4 .tabs { background:#E6EAF1; }
+  body.t5.c4 .tabs button { color:#667085; }
+  body.t5.c4 .tabs button.on { background:var(--navy); color:#fff; box-shadow:0 6px 16px rgba(15,31,61,.3); }
+  body.t5.c5 .tabs { background:#fff; border:2px solid var(--navy); }
+  body.t5.c5 .tabs button { color:var(--navy); }
+  body.t5.c5 .tabs button.on { background:var(--navy); color:#fff; }
+  body.t5.c5 .tabs button.on .ti { filter:brightness(1.6); }
+  body.t5.c6 .tabs { background:#1A1A1F; }
+  body.t5.c6 .tabs button { color:#BDB4A0; }
+  body.t5.c6 .tabs button.on { background:linear-gradient(135deg,#F7D774,#C99A2E); color:#2A1E05; box-shadow:0 6px 18px rgba(201,154,46,.45); }
+  body.t5 .tabs .ti { filter:none; }
+  @media (max-width:900px) {
+    body.t5 .tabs { position:static; width:auto; margin:0 0 12px; }
+    body.t5 .tabs button { padding:12px 8px; font-size:15px; }
+    body.t5 header { min-height:0; margin-bottom:10px; }
+  }
   .pv .cls { display:none; }
   @media (max-width:760px) {
     .pick, .h3 { grid-template-columns:1fr; }
@@ -165,13 +259,12 @@
     <img src="logo119.png" alt="긴급진단! 종목119">
     <div>
       <h1>종목119 PPT 만들기</h1>
-      <p>말로 요청하면 시황·히든 종목까지 한 번에 화이트 리포트 PPT로 만들어 드려요.</p>
     </div>
   </header>
 
   <div class="tabs" id="tabs">
-    <button data-v="vMake" class="on">✦ 대화로 새로 만들기</button>
-    <button data-v="vUp">기존 PPT 정리하기</button>
+    <button data-v="vMake" class="on"><span class="ti">💬</span><span class="tg">A</span><span class="tt"><b>대화로 새로 만들기</b><small>말로 요청하면 시황·히든 종목까지 PPT를 한 번에</small></span></button>
+    <button data-v="vUp"><span class="ti">📄</span><span class="tg">B</span><span class="tt"><b>기존 PPT 정리하기</b><small>올린 PPT를 화이트 리포트 디자인으로 전부 새로</small></span></button>
   </div>
 
   <!-- A. 대화로 만들기 -->
@@ -314,7 +407,8 @@
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  document.body.classList.add("s" + (new URLSearchParams(location.search).get("s") || "2"));  // 박스 구분: 시안 2(색 띠) 기본
+  document.body.classList.add("s" + (new URLSearchParams(location.search).get("s") || "2"));
+  { const q = new URLSearchParams(location.search); document.body.classList.add("t" + (q.get("t") || "5"), "c" + (q.get("c") || "4")); }  // 상단 토글: T5 ④(연회색·남색 선택) 기본  // 박스 구분: 시안 2(색 띠) 기본
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let API = "", file = null, timer = null, tab = "vMake", cur = null;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
