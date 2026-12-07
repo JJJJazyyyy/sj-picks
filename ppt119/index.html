@@ -35,6 +35,25 @@
   .item.off .no { display:none; }
   .item .x { border:0; background:none; color:#98A2B3; font-size:18px; cursor:pointer; padding:0 4px; }
   .item.ghost { opacity:.4; }
+  .item.cur { border-color:var(--navy); box-shadow:0 0 0 1px var(--navy) inset; }
+  .item .lb { cursor:pointer; }
+  .pick { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:16px; align-items:start; }
+  .pv { position:sticky; top:12px; border:1px solid var(--line); border-radius:14px; background:#F7F9FC; padding:12px; }
+  .pv .pt { font-size:12px; font-weight:800; color:var(--red); margin-bottom:2px; }
+  .pv h4 { margin:0 0 8px; font-size:15px; color:var(--navy); }
+  .pv .im { aspect-ratio:16/9; border-radius:9px; overflow:hidden; border:1px solid var(--line); background:#fff; display:grid; place-items:center; color:var(--muted); font-size:13px; text-align:center; padding:0; }
+  .pv .im img { width:100%; height:100%; object-fit:cover; display:block; cursor:zoom-in; }
+  .pv p { margin:9px 0 0; font-size:13px; line-height:1.6; color:var(--text); }
+  .pv .hint { color:var(--muted); font-size:12px; margin-top:6px; }
+  .zoom { position:fixed; inset:0; background:rgba(10,18,36,.82); display:grid; place-items:center; z-index:50; padding:16px; cursor:zoom-out; }
+  .zoom img { max-width:min(1200px,100%); max-height:92vh; border-radius:10px; box-shadow:0 10px 40px rgba(0,0,0,.4); }
+  .pv .cls { display:none; }
+  @media (max-width:760px) {
+    .pick { grid-template-columns:1fr; }
+    .pv { display:none; }
+    .pv.sheet { display:block; position:fixed; left:0; right:0; bottom:0; top:auto; z-index:40; border-radius:16px 16px 0 0; padding:14px 16px 18px; box-shadow:0 -10px 30px rgba(15,31,61,.25); background:#fff; }
+    .pv .cls { display:block; position:absolute; right:10px; top:8px; border:0; background:var(--panel); border-radius:8px; font-size:18px; width:32px; height:32px; cursor:pointer; color:var(--navy); }
+  }
   .add { display:flex; gap:8px; margin-top:8px; }
   .add input, .row input[type=text] { flex:1; min-width:0; border:1px solid var(--line); border-radius:10px; padding:11px 12px; font:inherit; font-size:14.5px; }
   .add button { border:0; background:var(--panel); color:var(--navy); font:inherit; font-weight:800; border-radius:10px; padding:0 16px; cursor:pointer; }
@@ -133,7 +152,17 @@
     <div class="sec">
       <h3><i>1</i>넣을 장 고르기</h3>
       <p class="sub">체크한 장만 만들어요. 왼쪽 ⠿ 를 끌어서 순서를 바꿀 수 있어요.</p>
-      <ul id="secList" class="list"></ul>
+      <div class="pick">
+        <ul id="secList" class="list"></ul>
+        <aside class="pv" id="pv">
+          <button class="cls" id="pvClose" aria-label="닫기">×</button>
+          <div class="pt">미리보기 예시</div>
+          <h4 id="pvTitle">항목을 눌러 보세요</h4>
+          <div class="im" id="pvImg">항목 이름을 누르면<br>그 장에 들어갈 모습이 보여요</div>
+          <p id="pvDesc"></p>
+          <div class="hint">그림을 누르면 크게 보여요 · 실제 내용은 그날 시세와 요청에 맞춰 새로 써요</div>
+        </aside>
+      </div>
       <div class="add"><input id="addIn" maxlength="40" placeholder="장 직접 추가 (예: 오늘의 상한가 종목)"><button id="addBtn">+ 추가</button></div>
     </div>
     <div class="sec">
@@ -177,12 +206,29 @@
     </div>
     <input id="file" type="file" accept=".pptx" hidden>
     <div class="opts">
-      <label class="opt sel" id="oAuto"><input type="radio" name="m" value="auto" checked><span class="t">히든 종목 장 자동 찾기</span><span class="d">제목에 '히든'이 있는 장과 이어지는 설명 장</span></label>
-      <label class="opt" id="oPick"><input type="radio" name="m" value="pick"><span class="t">장 번호 직접 지정</span><input id="nums" type="text" placeholder="예) 6-10 또는 3,4" inputmode="numeric"></label>
+      <label class="opt sel" data-m="all"><input type="radio" name="m" value="all" checked><span class="t">전체 다시 만들기</span><span class="d">표지·시황·히든·빈 배경까지 모든 장을 화이트 리포트로 새로</span></label>
+      <label class="opt" data-m="auto"><input type="radio" name="m" value="auto"><span class="t">히든 종목 장만</span><span class="d">'히든' 장과 이어지는 설명 장만 바꾸고 나머지는 그대로</span></label>
+      <label class="opt" data-m="pick"><input type="radio" name="m" value="pick"><span class="t">장 번호 직접 지정</span><input id="nums" type="text" placeholder="예) 6-10 또는 3,4" inputmode="numeric"></label>
+    </div>
+    <div class="sec" style="margin-top:16px">
+      <h3><i>✎</i>추가 요청 (선택)</h3>
+      <p class="sub">원하는 점을 말하듯 적어 주세요. 비워 두면 원본 문구·숫자를 그대로 옮겨요.</p>
+      <div class="chat">
+        <textarea id="upPrompt" maxlength="3000" style="min-height:96px" placeholder="예) 시황 장은 3줄로 짧게 요약해줘.&#10;히든 종목 이름은 숨기고 'A사'로 바꿔줘.&#10;표지에 '12월 7일 방송' 넣어줘."></textarea>
+      </div>
+      <div class="ex" id="upEx">
+        <b>이렇게 써도 돼요 (누르면 입력돼요)</b>
+        <button>시황 장은 3줄로 짧게 요약해줘</button>
+        <button>히든 종목 이름은 숨기고 'A사'로 바꿔줘</button>
+        <button>숫자는 그대로 두고 문장만 방송 자막처럼 짧게 다듬어줘</button>
+        <button>표지에 '12월 7일 방송' 넣어줘</button>
+        <button>빈 배경 장은 빼줘</button>
+        <button>각 장에 방송 멘트를 슬라이드 노트로 써줘</button>
+      </div>
     </div>
     <button id="go" class="btn main" disabled>✦ 디자인 정리 시작</button>
-    <p class="note">AI가 원본 문구·숫자를 그대로 옮겨 새 디자인에 담고, 글꼴(Paperlogy)까지 파일 안에 넣어 저장해요. 한 파일에 2~4분쯤 걸려요.<br>
-      올린 파일은 3일 뒤 자동으로 지워져요.</p>
+    <p class="note">AI가 원본 문구·숫자를 그대로 옮겨 새 디자인에 담고, 글꼴(Paperlogy)까지 파일 안에 넣어 저장해요. 2~4분쯤 걸려요.<br>
+      '전체 다시 만들기' 결과는 '말로 고치기'로 계속 고칠 수 있어요. 올린 파일은 3일 뒤 자동으로 지워져요.</p>
     <div class="help hide offline" style="background:#FDECEE;border-color:#F5C2C9">
       <p style="color:#8A1626">지금은 변환 컴퓨터가 꺼져 있어요. 편집자에게 직접 요청해 주세요.</p>
       <a class="btn tg" href="https://t.me/vuswlqwk" target="_blank" rel="noopener">텔레그램 @vuswlqwk</a>
@@ -262,12 +308,50 @@
       (s.id === "custom" ? `<button class="x" title="지우기">×</button>` : "") + `</li>`).join("");
     $("secList").querySelectorAll(".item").forEach((li) => {
       const i = +li.dataset.i;
-      li.querySelector("input").onchange = (e) => { secs[i].on = e.target.checked; save(); };
-      const x = li.querySelector(".x"); if (x) x.onclick = () => { secs.splice(i, 1); save(); };
+      li.querySelector("input").onchange = (e) => { secs[i].on = e.target.checked; preview(i); save(); };
+      const x = li.querySelector(".x"); if (x) x.onclick = (e) => { e.stopPropagation(); secs.splice(i, 1); save(); };
+      li.onclick = (e) => { if (e.target.closest("input,.x,.hd")) return; preview(i); };
+      li.onmouseenter = () => { if (matchMedia("(hover:hover)").matches) preview(i, true); };
+      li.classList.toggle("cur", i === curPv);
     });
   }
+  // ── 항목별 예시 미리보기 ──
+  const DESC = {
+    cover: "긴급진단! 종목119 로고와 방송 날짜 한 줄.",
+    market: "코스피·코스닥 등락(실제 시세), 오늘 시황 요약 3~4줄, 주요 테마·미국시장·체크 포인트·대응 전략 칸.",
+    themes: "오늘 많이 오른 테마·특징주 카드 2~4개와 오른 이유, 아래 핵심 한 줄.",
+    us: "미국 증시·선물·금리·환율 흐름과 국내 시장에 주는 영향.",
+    strategy: "내일 시장 전망과 대응 전략. 큰 숫자(현금 비중 등) + 체크할 항목 목록.",
+    rehearsal: "회원·종목·매수가·비중 표. 요청 칸에 적은 대로 채워요 (예: 1234님 두산에너빌리티 83,000원 20%).",
+    hidden_cover: "'히든 종목' 코너가 시작될 때 띄우는 표지.",
+    hidden: "현재가·매수가·목표가·손절가 칸 + HTS 일봉 차트 + 핵심 포인트. 종목명 숨기기를 켜면 이름 없이 만들어요.",
+    hidden_chart: "HTS와 같은 모양의 일봉 큰 차트. 목표가(빨강)·매수·손절(파랑) 선, 최고·최저 표시, 거래량.",
+    hidden_biz: "주요 사업과 경쟁력 카드 2~4개 + 한 줄 정의 + 핵심 한 줄.",
+    hidden_check: "주요 사업·최근 이슈 타임라인·주가 포인트 + 오른쪽 가격 체크(목표가·지지선·손절가)와 핵심 모멘텀.",
+    hidden_perf: "실적·PER·PBR·고점 대비 등 수치 표 + 큰 숫자 칸 + 매수·목표·손절가 칸.",
+    hidden_plan: "진입·분할매수·목표·손절 전략 칸 + 정리 한 줄 + 가격 칸.",
+    blank: "글 없는 남색 배경. 방송 화면 합성·자료 띄우기용.",
+    ending: "오늘 내용 정리 + 투자 유의 문구 + 내일 체크할 점.",
+    custom: "직접 추가한 장이에요. 적은 이름과 요청에 맞는 틀을 AI가 골라 만들어요.",
+  };
+  let curPv = -1;
+  function preview(i, hover) {
+    const s = secs[i]; if (!s) return;
+    if (!hover) curPv = i;
+    $("secList").querySelectorAll(".item").forEach((li) => li.classList.toggle("cur", +li.dataset.i === (hover ? i : curPv)));
+    $("pvTitle").textContent = s.label;
+    $("pvDesc").textContent = DESC[s.id] || DESC.custom;
+    $("pvImg").innerHTML = s.id === "custom" ? "직접 추가한 장<br>(내용에 맞는 틀을 AI가 골라요)" : `<img src="ex/${s.id}.jpg" alt="${esc(s.label)} 예시">`;
+    const im = $("pvImg").querySelector("img");
+    if (im) im.onclick = () => { const z = document.createElement("div"); z.className = "zoom"; z.innerHTML = `<img src="${im.src}" alt="">`; z.onclick = () => z.remove(); document.body.appendChild(z); };
+    if (!hover && !first && matchMedia("(max-width:760px)").matches) $("pv").classList.add("sheet");  // 휴대폰: 아래에서 올라오는 창
+  }
+  let first = true;
+  $("pvClose").onclick = () => $("pv").classList.remove("sheet");
+  $("secList").onmouseleave = () => { if (curPv >= 0) preview(curPv); };
   const save = () => { store.set("ppt119.secs", secs); renderSecs(); };
   renderSecs();
+  preview(Math.max(0, secs.findIndex((s) => s.id === "market"))); first = false;
   if (window.Sortable) Sortable.create($("secList"), { handle: ".hd", animation: 150, ghostClass: "ghost",
     onEnd: (e) => { const [m] = secs.splice(e.oldIndex, 1); secs.splice(e.newIndex, 0, m); save(); } });
   $("addBtn").onclick = () => { const t = $("addIn").value.trim(); if (!t) return; secs.push({ id: "custom", label: t, on: true }); $("addIn").value = ""; save(); };
@@ -357,16 +441,17 @@
   $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("on"); };
   $("drop").ondragleave = () => $("drop").classList.remove("on");
   $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("on"); pick(e.dataTransfer.files[0]); };
-  document.querySelectorAll("input[name=m]").forEach((r) => r.onchange = () => {
-    $("oAuto").classList.toggle("sel", document.querySelector("input[value=auto]").checked);
-    $("oPick").classList.toggle("sel", document.querySelector("input[value=pick]").checked);
-    if (document.querySelector("input[value=pick]").checked) $("nums").focus();
+  const mode = () => (document.querySelector("input[name=m]:checked") || {}).value || "all";
+  const markOpt = () => document.querySelectorAll(".opt[data-m]").forEach((o) => o.classList.toggle("sel", o.dataset.m === mode()));
+  document.querySelectorAll("input[name=m]").forEach((r) => r.onchange = () => { markOpt(); if (mode() === "pick") $("nums").focus(); });
+  $("nums").onfocus = () => { document.querySelector("input[value=pick]").checked = true; markOpt(); };
+  $("upEx").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    const t = $("upPrompt"); t.value = (t.value.trim() ? t.value.trim() + "\n" : "") + b.textContent; t.focus();
   });
-  $("nums").onfocus = () => { document.querySelector("input[value=pick]").checked = true; $("oPick").classList.add("sel"); $("oAuto").classList.remove("sel"); };
   $("go").onclick = async () => {
     if (!file) return;
-    const pickMode = document.querySelector("input[value=pick]").checked;
-    const sl = pickMode ? $("nums").value.trim() : "auto";
+    const pickMode = mode() === "pick";
+    const sl = pickMode ? $("nums").value.trim() : mode();
     if (pickMode && !/^[\d\s,~\-]+$/.test(sl)) { alert("장 번호를 예) 6-10 또는 3,4 처럼 적어 주세요."); return; }
     startRun("upload", "파일 올리는 중");
     try { await base(); } catch (e) { return fail("변환 컴퓨터에 연결하지 못했어요."); }
@@ -374,7 +459,8 @@
     x.open("POST", API + "/api/upload");
     x.setRequestHeader("Content-Type", "application/octet-stream");
     x.setRequestHeader("X-Filename", encodeURIComponent(file.name));
-    x.setRequestHeader("X-Slides", encodeURIComponent(sl || "auto"));
+    x.setRequestHeader("X-Slides", encodeURIComponent(sl || "all"));
+    x.setRequestHeader("X-Prompt", encodeURIComponent($("upPrompt").value.trim()));
     x.upload.onprogress = (e) => { if (e.lengthComputable) { $("bar").firstElementChild.style.width = (e.loaded / e.total * 100) + "%"; $("msg").textContent = `파일 올리는 중 ${Math.round(e.loaded / e.total * 100)}%`; } };
     x.onerror = () => fail("변환 컴퓨터에 연결하지 못했어요. 컴퓨터가 꺼져 있을 수 있어요.");
     x.onload = () => {
@@ -391,7 +477,7 @@
     const made = j.kind !== "upload";
     $("resTitle").textContent = made ? "PPT 완성" : "정리 완료";
     $("ver").classList.toggle("hide", !made || j.version < 2); $("ver").textContent = `수정 ${j.version - 1}`;
-    $("sum").textContent = made ? `${j.total}장을 만들었어요 · 파일 ${j.fname}` : `${j.changed.length}장 바꿨어요 (${j.changed.join(", ")}번) · 나머지 ${j.total - j.changed.length}장은 원본 그대로`;
+    $("sum").textContent = made ? `${j.total}장을 만들었어요 · 파일 ${j.fname}` : j.mode === "all" ? `전체 ${j.changed.length}장을 화이트 리포트로 새로 만들었어요 · 장마다 '원본 보기'로 비교할 수 있어요` : `${j.changed.length}장 바꿨어요 (${j.changed.join(", ")}번) · 나머지 ${j.total - j.changed.length}장은 원본 그대로`;
     $("aiNote").classList.toggle("hide", !j.note); $("aiNote").textContent = j.note ? "AI 메모 · " + j.note : "";
     $("dl").href = API + "/" + j.file;
     $("fonts").href = API + "/fonts.zip";
@@ -410,7 +496,7 @@
         })
         .catch((e) => { b.disabled = false; b.textContent = "✈ 텔레그램 방으로 보내기"; alert(e.message || "보내지 못했어요."); });
     };
-    $("revBox").classList.toggle("hide", !made);
+    $("revBox").classList.toggle("hide", !j.revisable);
     $("hist").innerHTML = (j.history || []).map((h, i) => `<div class="${i === 0 && j.version >= 1 && h ? "first" : ""}">${esc(h)}</div>`).join("");
     $("gal").innerHTML = j.changed.map((n, i) => {
       const title = made ? (j.titles[i] || "") : "";
