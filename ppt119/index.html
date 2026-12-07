@@ -56,7 +56,7 @@
   .h3 .pv { position:sticky; top:12px; }
   .h3 .btn.main.make { margin-top:16px; }
   .mOnly { display:none !important; }
-  #vUp, #vRun, #vRes, #vFail { max-width:980px; margin-left:auto; margin-right:auto; }
+  #vUp, #vRun, #vFail { max-width:980px; margin-left:auto; margin-right:auto; }
   @media (max-width:1180px) { .h3 { grid-template-columns:300px minmax(0,1fr); } .h3 .colReq { grid-column:1 / -1; } .h3 #makeGo { display:none; } .mOnly { display:inline-flex !important; width:100%; } }
   .item .hb { font-style:normal; font-size:11px; font-weight:800; color:var(--red); background:#FDECEE; border-radius:5px; padding:2px 6px; margin-right:6px; vertical-align:1px; }
   .item.off .hb { color:#C08A92; background:#F6EEF0; }
@@ -166,6 +166,47 @@
     body.t5 .tabs button { padding:12px 8px; font-size:15px; }
     body.t5 header { min-height:0; margin-bottom:10px; }
   }
+  /* 완성 화면 R3 */
+  #vRes.res3 { max-width:none; display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:20px; align-items:start; }
+  #vRes.res3.hide { display:none !important; }
+  .res3 .vbox { padding:18px; }
+  .res3 .viewer { position:relative; }
+  .res3 .viewer img { width:100%; aspect-ratio:16/9; object-fit:contain; background:#fff; border-radius:12px; border:1px solid var(--line); display:block; cursor:zoom-in; }
+  .res3 .nav { position:absolute; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:50%; border:0; background:rgba(15,31,61,.72); color:#fff; font-size:26px; line-height:1; cursor:pointer; display:grid; place-items:center; }
+  .res3 .nav:hover { background:var(--navy); }
+  .res3 .nav.l { left:12px; } .res3 .nav.r { right:12px; }
+  .res3 .nav:disabled { opacity:.25; cursor:default; }
+  .res3 .vcap { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:12px 2px; font-weight:800; color:var(--navy); font-size:15px; }
+  .res3 .vcap .vr { display:flex; align-items:center; gap:10px; }
+  .res3 .vcap small { color:var(--muted); font-weight:600; font-size:12.5px; }
+  .res3 .orig { border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 10px; font:inherit; font-size:12.5px; font-weight:700; color:var(--navy); cursor:pointer; }
+  .res3 .orig.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .res3 .film { display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:8px; }
+  .res3 .film button { border:2px solid transparent; border-radius:8px; overflow:hidden; position:relative; padding:0; background:#fff; cursor:pointer; }
+  .res3 .film button.cur { border-color:var(--red); }
+  .res3 .film img { width:100%; display:block; aspect-ratio:16/9; object-fit:cover; }
+  .res3 .film span { position:absolute; left:4px; top:4px; background:var(--navy); color:#fff; font-size:10px; font-weight:800; border-radius:4px; padding:0 5px; }
+  .res3 .side { position:sticky; top:12px; display:grid; gap:14px; }
+  .res3 .sbox { display:grid; gap:12px; padding:18px; }
+  .res3 .okt { display:flex; align-items:center; gap:8px; margin:0; font-size:22px; font-weight:800; color:var(--navy); }
+  .res3 .okt i { font-style:normal; width:30px; height:30px; border-radius:50%; background:#16A34A; color:#fff; display:grid; place-items:center; font-size:16px; }
+  .res3 .okt .v { font-size:12px; background:var(--red); color:#fff; border-radius:6px; padding:3px 8px; }
+  .res3 .sum { color:var(--muted); font-size:13px; margin:4px 0 0; }
+  .res3 .dlb { background:var(--red); color:#fff; width:100%; padding:16px; font-size:17px; }
+  .res3 .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .res3 .row2 .send { display:block; grid-column:auto; }
+  .res3 .row2 .send.hide { display:none !important; }
+  .res3 .row2 .btn { width:100%; padding:13px 10px; font-size:15px; }
+  .res3 #sendBox.hide + .btn { grid-column:1 / -1; }
+  .res3 .btn.tg .tgi { width:22px; height:22px; flex:none; }
+  .res3 .ainote, .res3 .warn { margin:0; font-size:13px; }
+  .res3 .rev { margin:0; padding:18px; }
+  .res3 .rev h3 { margin:0 0 4px; font-size:16px; }
+  .res3 .foot { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:12.5px; color:var(--muted); }
+  .res3 .foot a { color:#229ED9; font-weight:700; text-decoration:none; }
+  .btn.sm { padding:8px 12px; font-size:13px; white-space:nowrap; flex:none; }
+  @media (max-width:1100px) { #vRes.res3 { grid-template-columns:1fr; } .res3 .side { position:static; } }
+  @media (max-width:560px) { .res3 .nav { width:36px; height:36px; font-size:20px; } .res3 .vcap small { display:none; } .res3 .film { grid-template-columns:repeat(4, 1fr); } }
   .pv .cls { display:none; }
   @media (max-width:760px) {
     .pick, .h3 { grid-template-columns:1fr; }
@@ -364,33 +405,40 @@
     <div id="logs" class="logs"></div>
   </section>
 
-  <!-- 결과 -->
-  <section id="vRes" class="card res hide">
-    <h2><span id="resTitle">완료</span><span id="ver" class="v hide"></span></h2>
-    <div id="sum" class="sum"></div>
-    <div id="aiNote" class="ainote hide"></div>
-    <div id="warns"></div>
-    <div class="acts">
-      <a id="dl" class="btn main" href="#">PPT 내려받기</a>
-      <div id="sendBox" class="send hide">
-        <button id="tgSend" class="btn tg">✈ 텔레그램 방으로 보내기</button>
+  <!-- 결과 (R3: 큰 뷰어 + 썸네일 줄 + 오른쪽 칸) -->
+  <section id="vRes" class="res3 hide">
+    <div class="card vbox">
+      <div class="viewer">
+        <img id="vImg" alt="미리보기" title="누르면 크게 보여요">
+        <button class="nav l" id="vPrev" aria-label="이전 장">‹</button>
+        <button class="nav r" id="vNext" aria-label="다음 장">›</button>
       </div>
-      <div id="sentMsg" class="sent hide"></div>
-      <a id="fonts" class="btn sub" href="#">Paperlogy 글꼴 받기</a>
-      <button id="again" class="btn sub">처음으로</button>
+      <div class="vcap"><span id="vCap"></span><span class="vr"><button id="vOrig" class="orig hide">원본 보기</button><small>← → 키로 넘기기 · 누르면 크게</small></span></div>
+      <div class="film" id="film"></div>
     </div>
-    <div id="revBox" class="rev hide">
-      <h3>✎ 말로 고치기</h3>
-      <p class="sub" style="margin:0;color:var(--muted);font-size:13px">아래 미리보기를 보고 고칠 점을 적으면 새 버전을 만들어요. 장 번호로 말하면 정확해요.</p>
-      <div id="hist" class="hist"></div>
-      <div class="chat">
-        <textarea id="revIn" maxlength="4000" style="min-height:84px" placeholder="예) 2번 장 요약 더 짧게, 대응 전략은 관망 위주로&#10;예) 5번 장 핵심 포인트에 'HBM 공급 확대' 넣어줘&#10;예) 목표가 22만원으로 바꾸고 차트도 맞춰줘"></textarea>
-        <div class="bar2"><span>Ctrl+Enter = 보내기</span><button id="revGo" class="send-btn">✎ 수정하기</button></div>
+    <aside class="side">
+      <div class="card sbox">
+        <div><p class="okt"><i>✓</i><span id="resTitle">PPT 완성</span><span id="ver" class="v hide"></span></p><div id="sum" class="sum"></div></div>
+        <a id="dl" class="btn dlb" href="#">⬇ PPT 내려받기</a>
+        <div class="row2">
+          <div id="sendBox" class="send hide"><button id="tgSend" class="btn tg"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><path fill="#229ED9" d="M5.43 11.87c3.5-1.52 5.83-2.53 7-3.01 3.33-1.39 4.02-1.63 4.47-1.64.1 0 .32.02.47.14.12.1.15.23.17.33.02.09.04.31.02.47-.18 1.9-.96 6.5-1.36 8.63-.17.9-.5 1.2-.82 1.23-.7.06-1.22-.46-1.9-.9-1.06-.69-1.65-1.12-2.68-1.8-1.18-.78-.42-1.21.26-1.91.18-.18 3.25-2.98 3.31-3.23.01-.03.01-.15-.06-.21-.07-.06-.17-.04-.25-.02-.11.02-1.79 1.14-5.06 3.35-.48.33-.91.49-1.3.48-.43-.01-1.25-.24-1.87-.44-.75-.25-1.35-.37-1.3-.79.03-.22.32-.44.9-.67z"/></svg><span>텔레 직원 공유</span></button></div>
+          <a id="fonts" class="btn sub" href="#">Aa 글꼴 받기</a>
+        </div>
+        <div id="sentMsg" class="sent hide"></div>
+        <div id="aiNote" class="ainote hide"></div>
+        <div id="warns"></div>
       </div>
-    </div>
-    <div class="help"><p>결과가 마음에 안 들거나 잘 안 됐나요? 편집자에게 직접 요청해 주세요.</p><a class="btn tg" href="https://t.me/vuswlqwk" target="_blank" rel="noopener">텔레그램으로 요청 @vuswlqwk</a></div>
-    <div id="gal" class="gal" style="margin-top:16px"></div>
-    <p class="note">받은 파일을 열 때 위쪽 노란 줄의 '편집 사용'을 누르면 바로 고칠 수 있어요. 방송 멘트는 각 장의 슬라이드 노트에 있어요.</p>
+      <div id="revBox" class="card rev hide">
+        <h3>✎ 말로 고치기</h3>
+        <div id="hist" class="hist"></div>
+        <div class="chat">
+          <textarea id="revIn" maxlength="4000" style="min-height:90px" placeholder="예) 2번 장 요약 더 짧게, 대응 전략은 관망 위주로&#10;예) 목표가 22만원으로 바꾸고 차트도 맞춰줘"></textarea>
+          <div class="bar2"><span>Ctrl+Enter = 보내기</span><button id="revGo" class="send-btn">✎ 수정하기</button></div>
+        </div>
+      </div>
+      <div class="foot"><span>결과가 마음에 안 드나요? <a href="https://t.me/vuswlqwk" target="_blank" rel="noopener">텔레그램 @vuswlqwk로 직접 요청</a></span><button id="again" class="btn sub sm">처음으로</button></div>
+      <p class="note" style="margin:0">받은 파일을 열 때 위쪽 노란 줄의 '편집 사용'을 누르면 바로 고칠 수 있어요. 방송 멘트는 각 장의 슬라이드 노트에 있어요.</p>
+    </aside>
   </section>
 
   <!-- 실패 -->
@@ -596,42 +644,58 @@
   };
 
   // ── 결과 ──
+  let vi = 0, vOrig = false;
   function done(j) {
     cur = j; show("vRes");
-    const made = j.kind !== "upload";
+    const made = j.kind !== "upload", n = j.after.length;
     $("resTitle").textContent = made ? "PPT 완성" : "정리 완료";
     $("ver").classList.toggle("hide", !made || j.version < 2); $("ver").textContent = `수정 ${j.version - 1}`;
-    $("sum").textContent = made ? `${j.total}장을 만들었어요 · 파일 ${j.fname}` : j.mode === "all" ? `전체 ${j.changed.length}장을 화이트 리포트로 새로 만들었어요 · 장마다 '원본 보기'로 비교할 수 있어요` : `${j.changed.length}장 바꿨어요 (${j.changed.join(", ")}번) · 나머지 ${j.total - j.changed.length}장은 원본 그대로`;
-    $("aiNote").classList.toggle("hide", !j.note); $("aiNote").textContent = j.note ? "AI 메모 · " + j.note : "";
+    $("sum").textContent = `${n}장 · ${j.fname || ""}`;
+    $("aiNote").classList.toggle("hide", !j.note); $("aiNote").innerHTML = j.note ? "<b>AI 메모</b> · " + esc(j.note) : "";
     $("dl").href = API + "/" + j.file;
     $("fonts").href = API + "/fonts.zip";
     $("warns").innerHTML = (j.warn || []).map((w) => `<div class="warn">${esc(w)}</div>`).join("");
     $("sendBox").classList.toggle("hide", !j.tg_on);
     $("sentMsg").classList.add("hide");
-    $("tgSend").disabled = !!j.sent; $("tgSend").textContent = j.sent ? "✓ 텔레그램 방으로 보냄" : "✈ 텔레그램 방으로 보내기";
+    const tgLabel = (t) => { $("tgSend").querySelector("span").textContent = t; };
+    $("tgSend").disabled = !!j.sent; tgLabel(j.sent ? "✓ 직원 공유 완료" : "텔레 직원 공유");
     $("tgSend").onclick = () => {
-      const b = $("tgSend"); b.disabled = true; b.textContent = "보내는 중…";
+      const b = $("tgSend"); b.disabled = true; tgLabel("보내는 중…");
       fetch(API + "/api/send?id=" + j.id, { method: "POST" })
         .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
         .then(({ ok, d }) => {
           if (!ok) throw new Error(d.error || "보내지 못했어요.");
-          b.textContent = "✓ 텔레그램 방으로 보냄";
-          $("sentMsg").textContent = "PPT 파일을 텔레그램 방에 올렸어요."; $("sentMsg").classList.remove("hide");
+          tgLabel("✓ 직원 공유 완료");
+          $("sentMsg").textContent = "PPT 파일을 텔레그램 직원 방에 올렸어요."; $("sentMsg").classList.remove("hide");
         })
-        .catch((e) => { b.disabled = false; b.textContent = "✈ 텔레그램 방으로 보내기"; alert(e.message || "보내지 못했어요."); });
+        .catch((e) => { b.disabled = false; tgLabel("텔레 직원 공유"); alert(e.message || "보내지 못했어요."); });
     };
     $("revBox").classList.toggle("hide", !j.revisable);
-    $("hist").innerHTML = (j.history || []).map((h, i) => `<div class="${i === 0 && j.version >= 1 && h ? "first" : ""}">${esc(h)}</div>`).join("");
-    $("gal").innerHTML = j.changed.map((n, i) => {
-      const title = made ? (j.titles[i] || "") : "";
-      const btn = made ? "" : `<button data-i="${i}">원본 보기</button>`;
-      return `<div class="shot"><div class="cap"><span>${n}번 장${title ? " · " + esc(title) : ""}</span>${btn}</div><img loading="lazy" src="${API}/${j.after[i]}" data-a="${API}/${j.after[i]}" data-b="${made ? "" : API + "/" + j.before[i]}" alt="${n}번 장"></div>`;
-    }).join("");
-    $("gal").querySelectorAll("button").forEach((b) => b.onclick = () => {
-      const img = b.closest(".shot").querySelector("img"), orig = img.src === img.dataset.b;
-      img.src = orig ? img.dataset.a : img.dataset.b; b.textContent = orig ? "원본 보기" : "새 디자인 보기";
-    });
+    $("hist").innerHTML = (j.history || []).map((h, i) => `<div class="${i === 0 ? "first" : ""}">${esc(h)}</div>`).join("");
+    $("film").innerHTML = j.after.map((u, i) => `<button data-i="${i}" title="${i + 1}번 장"><img loading="lazy" src="${API}/${u}" alt=""><span>${i + 1}</span></button>`).join("");
+    $("film").querySelectorAll("button").forEach((b) => b.onclick = () => go(+b.dataset.i));
+    $("vOrig").classList.toggle("hide", made || !(j.before || []).length);
+    vOrig = false; go(0);
   }
+  function go(i) {
+    const j = cur; if (!j) return;
+    const n = j.after.length; vi = Math.max(0, Math.min(n - 1, i));
+    const useB = vOrig && j.before && j.before[vi];
+    $("vImg").src = API + "/" + (useB ? j.before[vi] : j.after[vi]);
+    const t = (j.titles || [])[vi] || "";
+    $("vCap").textContent = `${vi + 1} / ${n}` + (t ? ` · ${t}` : "") + (useB ? " (원본)" : "");
+    $("vPrev").disabled = vi === 0; $("vNext").disabled = vi === n - 1;
+    $("vOrig").classList.toggle("on", !!useB); $("vOrig").textContent = useB ? "새 디자인 보기" : "원본 보기";
+    $("film").querySelectorAll("button").forEach((b) => b.classList.toggle("cur", +b.dataset.i === vi));
+  }
+  $("vPrev").onclick = () => go(vi - 1);
+  $("vNext").onclick = () => go(vi + 1);
+  $("vOrig").onclick = () => { vOrig = !vOrig; go(vi); };
+  $("vImg").onclick = () => { const z = document.createElement("div"); z.className = "zoom"; z.innerHTML = `<img src="${$("vImg").src}" alt="">`; z.onclick = () => z.remove(); document.body.appendChild(z); };
+  document.addEventListener("keydown", (e) => {
+    if ($("vRes").classList.contains("hide") || /TEXTAREA|INPUT/.test(document.activeElement.tagName)) return;
+    if (e.key === "ArrowLeft") go(vi - 1); else if (e.key === "ArrowRight") go(vi + 1); else if (e.key === "Escape") document.querySelectorAll(".zoom").forEach((z) => z.remove());
+  });
   function fail(why) { show("vFail"); $("why").textContent = why || "알 수 없는 오류"; }
   const reset = () => { file = null; cur = null; $("fn").textContent = ""; $("go").disabled = true; $("file").value = ""; show(tab); ping(); };
   $("again").onclick = reset; $("again2").onclick = () => (cur ? done(cur) : reset());
