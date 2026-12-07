@@ -577,7 +577,7 @@
   const VIEWS = ["vMake", "vUp", "vRun", "vRes", "vFail"];
   const show = (v) => { for (const id of VIEWS) $(id).classList.toggle("hide", id !== v); $("tabs").classList.toggle("hide", !(v === "vMake" || v === "vUp")); window.scrollTo({ top: 0, behavior: "smooth" }); };
   $("tabs").insertAdjacentHTML("afterbegin", '<span class="thumb"></span>');
-  const AV = new URLSearchParams(location.search).get("a");
+  const AV = new URLSearchParams(location.search).get("a") || "1";  // 전환 애니메이션: A(페이드) 기본
   if (AV) document.body.classList.add("anim", "a" + AV);
   $("tabs").querySelectorAll("button").forEach((b) => b.onclick = () => {
     if (b.dataset.v === tab) return;
