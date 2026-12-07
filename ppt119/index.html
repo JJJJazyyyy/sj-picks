@@ -11,7 +11,7 @@
   :root { --navy:#0F1F3D; --navy2:#1B2F57; --red:#E5243B; --blue:#1E5BD8; --panel:#F2F4F8; --line:#DDE2EA; --text:#1B2333; --muted:#667085; --bg:#F7F8FB; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:Pretendard, "Malgun Gothic", sans-serif; -webkit-font-smoothing:antialiased; }
-  .wrap { max-width:880px; margin:0 auto; padding:28px 16px 48px; }
+  .wrap { max-width:1200px; margin:0 auto; padding:28px 16px 48px; }
   header { display:flex; align-items:center; gap:16px; margin-bottom:18px; }
   header img { height:46px; }
   header h1 { margin:0; font-size:24px; font-weight:800; color:var(--navy); letter-spacing:-0.02em; }
@@ -37,13 +37,17 @@
   .item.ghost { opacity:.4; }
   .item.cur { border-color:var(--navy); box-shadow:0 0 0 1px var(--navy) inset; }
   .item .lb { cursor:pointer; }
-  .pick { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:16px; align-items:start; }
-  .pv { position:sticky; top:12px; border:1px solid var(--line); border-radius:14px; background:#F7F9FC; padding:12px; }
+  .pick { display:grid; grid-template-columns:340px minmax(0,1fr); gap:20px; align-items:start; }
+  .top2 { display:grid; grid-template-columns:minmax(0,1fr); gap:0; margin-bottom:24px; padding-bottom:20px; border-bottom:1px dashed var(--line); }
+  .top2 .sec + .sec { margin-top:18px; }
+  .btn.main.make { background:var(--red); font-size:17px; padding:17px; margin-top:20px; }
+  .btn.make small { font-weight:600; font-size:13px; opacity:.85; }
+  .pv { position:sticky; top:12px; border:1px solid var(--line); border-radius:14px; background:#F7F9FC; padding:16px; }
   .pv .pt { font-size:12px; font-weight:800; color:var(--red); margin-bottom:2px; }
-  .pv h4 { margin:0 0 8px; font-size:15px; color:var(--navy); }
+  .pv h4 { margin:0 0 10px; font-size:18px; color:var(--navy); }
   .pv .im { aspect-ratio:16/9; border-radius:9px; overflow:hidden; border:1px solid var(--line); background:#fff; display:grid; place-items:center; color:var(--muted); font-size:13px; text-align:center; padding:0; }
   .pv .im img { width:100%; height:100%; object-fit:cover; display:block; cursor:zoom-in; }
-  .pv p { margin:9px 0 0; font-size:13px; line-height:1.6; color:var(--text); }
+  .pv p { margin:12px 0 0; font-size:14.5px; line-height:1.65; color:var(--text); }
   .pv .hint { color:var(--muted); font-size:12px; margin-top:6px; }
   .zoom { position:fixed; inset:0; background:rgba(10,18,36,.82); display:grid; place-items:center; z-index:50; padding:16px; cursor:zoom-out; }
   .zoom img { max-width:min(1200px,100%); max-height:92vh; border-radius:10px; box-shadow:0 10px 40px rgba(0,0,0,.4); }
@@ -149,47 +153,51 @@
 
   <!-- A. 대화로 만들기 -->
   <section id="vMake" class="card">
+    <div class="top2">
+      <div class="sec">
+        <h3><i>1</i>히든 종목</h3>
+        <p class="sub">비워 두면 요청 글에서 종목을 찾아요. 차트는 이 종목 일봉으로 그려요.</p>
+        <div class="row">
+          <input id="stock" type="text" maxlength="30" placeholder="예) 삼성전자 또는 005930">
+          <label class="chk"><input id="hideName" type="checkbox" checked>종목명 숨기기 (방송용)</label>
+        </div>
+      </div>
+      <div class="sec">
+        <h3><i>2</i>요청하기</h3>
+        <p class="sub">GPT에게 말하듯 편하게 적어 주세요. 장마다 원하는 내용을 써도 돼요.</p>
+        <div class="chat">
+          <textarea id="prompt" maxlength="4000" placeholder="예) 시황 페이지에 오늘 시황 간략히 작성해줘.&#10;히든 종목은 삼성전자인데 종목명은 언급하지 말고, 방송에서 전달할 내용으로 만들어줘.&#10;목표가는 21만5천원, 손절가는 17만6천원으로 해줘."></textarea>
+        </div>
+        <div class="ex" id="exs">
+          <b>이렇게 써도 돼요 (누르면 입력돼요)</b>
+          <button>오늘 시황 간략히 써줘</button>
+          <button>히든 종목은 삼성전자, 종목명 언급하지 말고 방송용으로 만들어줘</button>
+          <button>리허설 종목: 1234님 두산에너빌리티 83,000원 20% / 4567님 한국화장품 6,500원 10%</button>
+          <button>매수가 18만5천~19만원, 목표가 21만5천원, 손절가 17만6천원</button>
+          <button>대응 전략은 보수적으로, 현금 비중 강조해줘</button>
+        </div>
+      </div>
+    </div>
     <div class="sec">
-      <h3><i>1</i>넣을 장 고르기</h3>
-      <p class="sub">체크한 장만 만들어요. 왼쪽 ⠿ 를 끌어서 순서를 바꿀 수 있어요.</p>
+      <h3><i>3</i>넣을 장 고르기</h3>
+      <p class="sub">체크한 장만 만들어요. 항목을 누르면 오른쪽에 크게 보여요 · ⠿ 를 끌어서 순서 변경</p>
       <div class="pick">
-        <ul id="secList" class="list"></ul>
+        <div>
+          <ul id="secList" class="list"></ul>
+          <div class="add"><input id="addIn" maxlength="40" placeholder="장 직접 추가 (예: 오늘의 상한가 종목)"><button id="addBtn">+ 추가</button></div>
+        </div>
         <aside class="pv" id="pv">
           <button class="cls" id="pvClose" aria-label="닫기">×</button>
-          <div class="pt">미리보기 예시</div>
+          <div class="pt" id="pvNo">미리보기 예시</div>
           <h4 id="pvTitle">항목을 눌러 보세요</h4>
           <div class="im" id="pvImg">항목 이름을 누르면<br>그 장에 들어갈 모습이 보여요</div>
           <p id="pvDesc"></p>
           <div class="hint">그림을 누르면 크게 보여요 · 실제 내용은 그날 시세와 요청에 맞춰 새로 써요</div>
         </aside>
       </div>
-      <div class="add"><input id="addIn" maxlength="40" placeholder="장 직접 추가 (예: 오늘의 상한가 종목)"><button id="addBtn">+ 추가</button></div>
     </div>
-    <div class="sec">
-      <h3><i>2</i>히든 종목</h3>
-      <p class="sub">비워 두면 요청 글에서 종목을 찾아요. 차트는 이 종목 일봉으로 그려요.</p>
-      <div class="row">
-        <input id="stock" type="text" maxlength="30" placeholder="예) 삼성전자 또는 005930">
-        <label class="chk"><input id="hideName" type="checkbox" checked>종목명 숨기기 (방송용)</label>
-      </div>
-    </div>
-    <div class="sec">
-      <h3><i>3</i>요청하기</h3>
-      <p class="sub">GPT에게 말하듯 편하게 적어 주세요. 장마다 원하는 내용을 써도 돼요.</p>
-      <div class="chat">
-        <textarea id="prompt" maxlength="4000" placeholder="예) 시황 페이지에 오늘 시황 간략히 작성해줘.&#10;히든 종목은 삼성전자인데 종목명은 언급하지 말고, 방송에서 전달할 내용으로 만들어줘.&#10;목표가는 21만5천원, 손절가는 17만6천원으로 해줘."></textarea>
-        <div class="bar2"><span>Enter = 줄바꿈 · Ctrl+Enter = 보내기</span><button id="makeGo" class="send-btn">✦ 만들기</button></div>
-      </div>
-      <div class="ex" id="exs">
-        <b>이렇게 써도 돼요 (누르면 입력돼요)</b>
-        <button>오늘 시황 간략히 써줘</button>
-        <button>히든 종목은 삼성전자, 종목명 언급하지 말고 방송용으로 만들어줘</button>
-        <button>리허설 종목: 1234님 두산에너빌리티 83,000원 20% / 4567님 한국화장품 6,500원 10%</button>
-        <button>매수가 18만5천~19만원, 목표가 21만5천원, 손절가 17만6천원</button>
-        <button>대응 전략은 보수적으로, 현금 비중 강조해줘</button>
-      </div>
-    </div>
-    <p class="note">실제 시세(한국투자증권)와 오늘 기사를 찾아 장마다 내용·방송 멘트(슬라이드 노트)까지 써요. 1~3분쯤 걸려요.<br>
+    <button id="makeGo" class="btn main make">✦ 만들기 <small id="makeCnt"></small></button>
+    <p class="note">실제 시세(한국투자증권)와 오늘 기사를 찾아 장마다 내용·방송 멘트(슬라이드 노트)까지 써요. 1~3분쯤 걸려요. Ctrl+Enter로도 보낼 수 있어요.<br>
       만든 뒤에도 "3번 장 더 짧게"처럼 말로 계속 고칠 수 있어요.</p>
     <div class="help hide offline" style="background:#FDECEE;border-color:#F5C2C9">
       <p style="color:#8A1626">지금은 PPT 만드는 컴퓨터가 꺼져 있어요. 편집자에게 직접 요청해 주세요.</p>
@@ -302,6 +310,7 @@
     $("secList").innerHTML = secs.map((s, i) => `<li class="item${s.on ? "" : " off"}" data-i="${i}"><span class="hd" title="끌어서 순서 바꾸기">⠿</span>` +
       `<input type="checkbox" ${s.on ? "checked" : ""}><span class="lb">${esc(s.label)}</span>${s.on ? `<span class="no">${++n}번</span>` : ""}` +
       (s.id === "custom" ? `<button class="x" title="지우기">×</button>` : "") + `</li>`).join("");
+    $("makeCnt").textContent = `(${n}장)`;
     $("secList").querySelectorAll(".item").forEach((li) => {
       const i = +li.dataset.i;
       li.querySelector("input").onchange = (e) => { secs[i].on = e.target.checked; preview(i); save(); };
@@ -335,6 +344,8 @@
     const s = secs[i]; if (!s) return;
     if (!hover) curPv = i;
     $("secList").querySelectorAll(".item").forEach((li) => li.classList.toggle("cur", +li.dataset.i === (hover ? i : curPv)));
+    const pos = secs.filter((x) => x.on).indexOf(s);
+    $("pvNo").textContent = "미리보기 예시" + (pos >= 0 ? ` · ${pos + 1}번 장으로 들어가요` : " · 지금은 빠져 있어요");
     $("pvTitle").textContent = s.label;
     $("pvDesc").textContent = DESC[s.id] || DESC.custom;
     $("pvImg").innerHTML = s.id === "custom" ? "직접 추가한 장<br>(내용에 맞는 틀을 AI가 골라요)" : `<img src="ex/${s.id}.jpg" alt="${esc(s.label)} 예시">`;
