@@ -315,6 +315,60 @@
   .fail h2 { color:var(--red); margin:0 0 8px; }
   .hide { display:none !important; }
   @media (max-width:560px) { .acts { grid-template-columns:1fr; } header h1 { font-size:20px; } header img { height:38px; } .help { flex-direction:column; align-items:stretch; } .chat .bar2 span { display:none; } .row input[type=text] { flex:1 1 100%; } }
+  /* ── 텔레 직원 공유 팝업 (12/9 P2: 왼쪽 입력 + 오른쪽 단체방 미리보기, 휴대폰은 아래 시트) ── */
+  .shm { position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:20px; background:rgba(10,18,36,.55); backdrop-filter:blur(2px); }
+  .shm.hide { display:none; }
+  .shm .box { background:#fff; border-radius:20px; box-shadow:0 30px 80px rgba(0,0,0,.35); width:900px; max-width:100%; max-height:calc(100vh - 40px); overflow:auto; display:grid; grid-template-columns:minmax(0,1fr) 360px; animation:shIn .2s ease-out; }
+  @keyframes shIn { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:none; } }
+  .shm .hd { display:flex; align-items:center; gap:12px; padding:22px 26px 6px; }
+  .shm .hd .ic { width:42px; height:42px; border-radius:50%; background:#229ED9; display:grid; place-items:center; flex:none; }
+  .shm .hd .ic svg { width:20px; height:18px; }
+  .shm .hd h3 { margin:0; font-size:20px; font-weight:800; color:var(--navy); }
+  .shm .hd p { margin:2px 0 0; font-size:13px; color:var(--muted); }
+  .shm .x { margin-left:auto; width:34px; height:34px; border:0; border-radius:8px; background:none; color:#98A2B3; font-size:24px; cursor:pointer; }
+  .shm .x:hover { background:var(--panel); color:var(--navy); }
+  .shm .bd { padding:14px 26px 4px; display:grid; gap:16px; }
+  .shm .lab { font-size:13px; font-weight:800; color:var(--navy); margin-bottom:7px; display:flex; justify-content:space-between; gap:8px; }
+  .shm .lab small { font-weight:600; color:#98A2B3; }
+  .shm .room { display:flex; align-items:center; gap:10px; background:var(--panel); border-radius:12px; padding:11px 14px; font-weight:700; font-size:15px; }
+  .shm .room .av { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,#3B6FD8,#1B2F57); color:#fff; display:grid; place-items:center; font-size:13px; font-weight:900; flex:none; }
+  .shm .room em { margin-left:auto; font-style:normal; font-size:12px; color:var(--muted); font-weight:600; white-space:nowrap; }
+  .shm .fn { display:flex; align-items:stretch; border:1.5px solid var(--line); border-radius:12px; overflow:hidden; }
+  .shm .fn:focus-within, .shm textarea:focus { border-color:var(--navy); box-shadow:0 0 0 3px rgba(15,31,61,.1); }
+  .shm .fn input { flex:1; min-width:0; border:0; outline:0; padding:13px 14px; font:700 16px Pretendard, sans-serif; color:var(--text); }
+  .shm .fn span { padding:0 14px; color:var(--muted); font-weight:700; background:var(--panel); display:grid; place-items:center; }
+  .shm textarea { width:100%; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; font:600 16px/1.5 Pretendard, sans-serif; color:var(--text); resize:vertical; min-height:76px; outline:0; }
+  .shm .warn2 { font-size:12.5px; color:var(--muted); }
+  .shm .warn2 b { color:var(--red); }
+  .shm .ft { display:flex; gap:10px; padding:16px 26px 24px; }
+  .shm .ft button { border:0; border-radius:12px; padding:15px; font:800 16px Pretendard, sans-serif; cursor:pointer; }
+  .shm .ft .no { flex:0 0 120px; background:var(--panel); color:var(--muted); }
+  .shm .ft .go { flex:1; background:#229ED9; color:#fff; display:flex; align-items:center; justify-content:center; gap:9px; }
+  .shm .ft .go svg { width:20px; height:18px; }
+  .shm .ft .go:disabled { opacity:.6; cursor:default; }
+  .shm .pvw { background:#C9DCEB url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><circle cx='20' cy='20' r='1.4' fill='%23b2c8da'/></svg>"); padding:22px 18px; display:flex; flex-direction:column; gap:12px; }
+  .shm .pvw .t { font-size:12px; font-weight:800; color:#4A6378; margin-bottom:auto; }
+  .shm .bub { align-self:flex-end; background:#EFFDDE; border-radius:16px 16px 4px 16px; padding:10px 12px 6px; width:100%; max-width:300px; box-shadow:0 1px 2px rgba(0,0,0,.12); }
+  .shm .bub .bot { font-size:12px; font-weight:800; color:#3A8BC4; margin-bottom:6px; }
+  .shm .file { display:flex; gap:11px; align-items:center; }
+  .shm .file .fi { width:46px; height:46px; border-radius:50%; background:#5BB65A; display:grid; place-items:center; flex:none; }
+  .shm .file b { font-size:14px; display:block; word-break:break-all; }
+  .shm .file small { font-size:12px; color:#6A8A5E; }
+  .shm .cap { font-size:14px; line-height:1.45; margin-top:8px; white-space:pre-wrap; word-break:break-word; }
+  .shm .cap:empty { display:none; }
+  .shm .tm { text-align:right; font-size:11px; color:#6A9B5A; margin-top:2px; }
+  @media (max-width:760px) {
+    .shm { place-items:end center; padding:0; }
+    .shm .box { grid-template-columns:1fr; width:100%; border-radius:22px 22px 0 0; max-height:92vh; animation:shUp .22s ease-out; }
+    @keyframes shUp { from { transform:translateY(40px); opacity:0; } to { transform:none; opacity:1; } }
+    .shm .box::before { content:""; width:44px; height:5px; border-radius:3px; background:#D0D5DD; margin:10px auto 0; grid-column:1; }
+    .shm .hd { padding:12px 20px 4px; } .shm .bd { padding:12px 20px 4px; } .shm .ft { padding:14px 20px 24px; order:3; }
+    .shm .pvw { margin:12px 20px 0; border-radius:14px; padding:14px; order:2; }
+    .shm .pvw .t { margin-bottom:0; } .shm .bub { max-width:none; }
+    .shm .ft .no { flex:0 0 90px; }
+    .shm .left { display:contents; }
+  }
+  @media (prefers-reduced-motion: reduce) { .shm .box { animation:none; } }
 </style>
 </head>
 <body>
@@ -690,23 +744,50 @@
     $("sentMsg").classList.add("hide");
     const tgLabel = (t) => { $("tgSend").querySelector("span").textContent = t; };
     $("tgSend").disabled = !!j.sent; tgLabel(j.sent ? "✓ 직원 공유 완료" : "텔레 직원 공유");
-    $("tgSend").onclick = () => {
-      const b = $("tgSend"); b.disabled = true; tgLabel("보내는 중…");
-      fetch(API + "/api/send?id=" + j.id, { method: "POST" })
-        .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
-        .then(({ ok, d }) => {
-          if (!ok) throw new Error(d.error || "보내지 못했어요.");
-          tgLabel("✓ 직원 공유 완료");
-          $("sentMsg").textContent = "PPT 파일을 텔레그램 직원 방에 올렸어요."; $("sentMsg").classList.remove("hide");
-        })
-        .catch((e) => { b.disabled = false; tgLabel("텔레 직원 공유"); alert(e.message || "보내지 못했어요."); });
-    };
+    // 누르면 바로 보내지 않고 확인 팝업(파일명·함께 보낼 글·단체방 미리보기)
+    $("tgSend").onclick = () => openShare(j, tgLabel);
     $("revBox").classList.toggle("hide", !j.revisable);
     $("hist").innerHTML = (j.history || []).map((h, i) => `<div class="${i === 0 ? "first" : ""}">${esc(h)}</div>`).join("");
     $("film").innerHTML = j.after.map((u, i) => `<button data-i="${i}" title="${i + 1}번 장"><img loading="lazy" src="${API}/${u}" alt=""><span>${i + 1}</span></button>`).join("");
     $("film").querySelectorAll("button").forEach((b) => b.onclick = () => go(+b.dataset.i));
     $("vOrig").classList.toggle("hide", made || !(j.before || []).length);
     vOrig = false; go(0);
+  }
+  // ── 텔레 직원 공유 팝업 ──
+  function openShare(j, tgLabel) {
+    const sh = j.share || {}, m = $("shm");
+    const fmtSize = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+    $("shName").value = sh.name || "";
+    $("shCap").value = sh.stock ? `히든종목 "${sh.stock}" 입니다.` : "";   // 그날 종목명 자동 (12/9)
+    $("shPvSize").textContent = sh.size ? fmtSize(sh.size) : "";
+    const now = new Date(); $("shPvTm").textContent = `${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")} ✓✓`;
+    const sync = () => {
+      $("shPvName").textContent = ($("shName").value.trim().replace(/\.pptx$/i, "") || sh.name || "PPT") + ".pptx";
+      $("shPvCap").textContent = $("shCap").value.trim();
+    };
+    $("shName").oninput = sync; $("shCap").oninput = sync; sync();
+    const go = $("shGo"), goLabel = (t) => { go.querySelector("span").textContent = t; };
+    go.disabled = false; goLabel("보내기");
+    const close = () => { if (go.dataset.busy) return; m.classList.add("hide"); document.removeEventListener("keydown", onKey); $("tgSend").focus(); };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    $("shX").onclick = close; $("shNo").onclick = close;
+    m.onclick = (e) => { if (e.target === m) close(); };
+    document.addEventListener("keydown", onKey);
+    go.onclick = () => {
+      go.disabled = true; go.dataset.busy = "1"; goLabel("보내는 중…");
+      fetch(API + "/api/send?id=" + j.id, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: $("shName").value.trim(), caption: $("shCap").value.trim() }) })
+        .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
+        .then(({ ok, d }) => {
+          if (!ok) throw new Error(d.error || "보내지 못했어요.");
+          delete go.dataset.busy; close();
+          $("tgSend").disabled = true; tgLabel("✓ 직원 공유 완료");
+          $("sentMsg").textContent = `텔레그램 직원 방에 "${d.name || $("shPvName").textContent}" 파일을 올렸어요.`; $("sentMsg").classList.remove("hide");
+        })
+        .catch((e) => { delete go.dataset.busy; go.disabled = false; goLabel("보내기"); alert(e.message || "보내지 못했어요."); });
+    };
+    m.classList.remove("hide");
+    setTimeout(() => $("shCap").focus(), 50);
   }
   function go(i) {
     const j = cur; if (!j) return;
@@ -743,5 +824,27 @@
   window.ppt119 = { poll, show, done };
 })();
 </script>
+<div id="shm" class="shm hide" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="box">
+    <div class="left">
+      <div class="hd"><div class="ic"><svg viewBox="4.6 6.4 13.2 11.6" aria-hidden="true"><path fill="#fff" d="M5.43 11.87c3.5-1.52 5.83-2.53 7-3.01 3.33-1.39 4.02-1.63 4.47-1.64.1 0 .32.02.47.14.12.1.15.23.17.33.02.09.04.31.02.47-.18 1.9-.96 6.5-1.36 8.63-.17.9-.5 1.2-.82 1.23-.7.06-1.22-.46-1.9-.9-1.06-.69-1.65-1.12-2.68-1.8-1.18-.78-.42-1.21.26-1.91.18-.18 3.25-2.98 3.31-3.23.01-.03.01-.15-.06-.21-.07-.06-.17-.04-.25-.02-.11.02-1.79 1.14-5.06 3.35-.48.33-.91.49-1.3.48-.43-.01-1.25-.24-1.87-.44-.75-.25-1.35-.37-1.3-.79.03-.22.32-.44.9-.67z"/></svg></div>
+        <div><h3 id="shTitle">텔레 직원 공유</h3><p>보내기 전에 파일명과 글을 확인하세요</p></div>
+        <button class="x" id="shX" aria-label="닫기">×</button></div>
+      <div class="bd">
+        <div><div class="lab">받는 방</div><div class="room"><div class="av">전</div>전문가팀 - 신정투자그룹<em>신정 알리미 봇</em></div></div>
+        <div><div class="lab"><label for="shName">파일명</label><small>바꿔도 돼요</small></div><div class="fn"><input id="shName" maxlength="80" autocomplete="off"><span>.pptx</span></div></div>
+        <div><div class="lab"><label for="shCap">함께 보낼 글</label><small>그날 종목명이 자동으로 들어가요 · 고쳐도 돼요</small></div><textarea id="shCap" maxlength="1000"></textarea></div>
+        <div class="warn2">⚠ 보내면 단체방에 바로 올라가요.</div>
+      </div>
+      <div class="ft"><button class="no" id="shNo">취소</button><button class="go" id="shGo"><svg viewBox="4.6 6.4 13.2 11.6" aria-hidden="true"><path fill="#fff" d="M5.43 11.87c3.5-1.52 5.83-2.53 7-3.01 3.33-1.39 4.02-1.63 4.47-1.64.1 0 .32.02.47.14.12.1.15.23.17.33.02.09.04.31.02.47-.18 1.9-.96 6.5-1.36 8.63-.17.9-.5 1.2-.82 1.23-.7.06-1.22-.46-1.9-.9-1.06-.69-1.65-1.12-2.68-1.8-1.18-.78-.42-1.21.26-1.91.18-.18 3.25-2.98 3.31-3.23.01-.03.01-.15-.06-.21-.07-.06-.17-.04-.25-.02-.11.02-1.79 1.14-5.06 3.35-.48.33-.91.49-1.3.48-.43-.01-1.25-.24-1.87-.44-.75-.25-1.35-.37-1.3-.79.03-.22.32-.44.9-.67z"/></svg><span>보내기</span></button></div>
+    </div>
+    <div class="pvw">
+      <div class="t">미리보기 · 단체방에 보이는 모습</div>
+      <div class="bub"><div class="bot">신정 알리미</div>
+        <div class="file"><div class="fi"><svg width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><div><b id="shPvName"></b><small id="shPvSize"></small></div></div>
+        <div class="cap" id="shPvCap"></div><div class="tm" id="shPvTm"></div></div>
+    </div>
+  </div>
+</div>
 </body>
 </html>
