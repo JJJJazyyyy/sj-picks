@@ -331,13 +331,15 @@ const STAR_TIP = '★ 신고가 강세: 52주 최고가 근처(−5% 안)에서 
 const ENTM = { long: ['정상 매수', '시장 양호 · 손절 5~6%, 익절 목표 없이 장중 최고가 −10% 추적 · 최고가 +10% 넘으면 최소 +5% 확보, 최대 20거래일'], bounce: ['반등 매매', '약세장이지만 반등 신호 · 손절 −6%, +3% 넘으면 장중 최고가 −4% 추적, 최대 10거래일 (짧게 먹고 나옴)'], skip: ['관망', '약세장이고 반등 신호 없음 · 안 삼'] };
 const entOf = s => (s.entry && s.entry.mode) || null;
 // 11/23 사용자 3안: 관망 이유는 한 문장으로 — 시장 상태 + 종목 상태
+// 12/16 사용자: 코스피 5일선 아래면 정상 매수 대신 관망 — 그 이유는 따로
+const kpLine = kp => kp ? `코스피가 5일선 아래라(코스피 ${fmt(Math.round(kp.c))} · 5일선 ${fmt(Math.round(kp.ma5))}) 정상 매수를 쉬어요. 뽑힌 종목이 대부분 코스피 대형주라 코스피 흐름을 따라요.` : '코스피가 5일선 아래라 정상 매수를 쉬어요.';
 function whyLine(m20, mchg, dhi) {
   const mk = m20 != null && m20 < 0 ? `코스닥 20일선 ${pct(m20, 0)}` : mchg != null ? `코스닥 당일 ${pct(mchg, 1)}` : '약세장';
   return `시장이 약하고(${mk}) 반등 신호도 없어요.` + (dhi != null ? ` 이 종목도 52주 고점에서 ${Math.abs(dhi).toFixed(0)}% 내려와 있어요.` : '');
 }
 function skipTip(s) { const m = (CURD && CURD.market) || {};
   const m20 = m.kq && m.ma20 ? (m.kq / m.ma20 - 1) * 100 : null;
-  return esc('오늘은 안 사요\n' + whyLine(m20, m.chg, s.entry && s.entry.dhi)); }
+  return esc('오늘은 안 사요\n' + (s.entry && s.entry.kpx ? kpLine(m.kospi) : whyLine(m20, m.chg, s.entry && s.entry.dhi))); }
 function entChip(s, sm) { const m = entOf(s), E = ENTM[m]; if (!E) return '';
   if (m === 'skip') return `<span class="ent skip tip${sm ? ' sm' : ''}" tabindex="0" data-tip="${skipTip(s)}"><svg class="ban" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><line x1="3.4" y1="10.6" x2="10.6" y2="3.4"/></svg>${E[0]}</span>`;
   const why = s.entry && s.entry.why && s.entry.why.length ? ' · ' + s.entry.why.join(' · ') : '';
@@ -349,7 +351,8 @@ function mktBox(D) {
   if (D.method !== 'tv2') return m.ok ? `<div class="mflt ok"><b>시장 양호</b><span>코스닥 ${m.kq.toFixed(2)} · 20일 평균 ${m.ma20.toFixed(2)}</span></div>`
     : `<div class="mflt weak"><b>약세장</b><span>${esc(m.why.join(' · '))}</span><small>예전 방식으로 고른 날이에요. 진입 방식(정상 매수·반등 매매·관망)은 11/23 선정분부터 적용해요.</small></div>`;
   const S = D.stocks || [], nA = S.length, ST_ = S.filter(s => s.entry && s.entry.star), B = S.filter(s => entOf(s) === 'bounce'), K = S.filter(s => entOf(s) === 'skip');
-  const nE = nA - K.length, mk = m.ok ? '시장 양호' : '약세장';
+  const kw = m.ok && m.kospi && m.kospi.ok5 === false;   // 12/16: 코스닥 양호해도 코스피 5일선 아래면 정상 매수 관망
+  const nE = nA - K.length, mk = !m.ok ? '약세장' : kw ? '코스피 5일선 아래' : '시장 양호';
   let st, title, sub, ic;
   if (!nE) { st = 'none'; title = '오늘은 매수 안 하는 날'; ic = 'rain'; sub = `${mk} · ${nA}종목 모두 관망`; }
   else if (nE < nA || !m.ok) {
@@ -359,7 +362,7 @@ function mktBox(D) {
     const nl = S.filter(s => entOf(s) === 'long' && !(s.entry && s.entry.star)).length; if (nl) q.push(`정상 매수 ${nl}종목`);
     sub = `${mk} · ${q.join(' · ')}${K.length ? ' · 나머지 관망' : ''}`;
   } else { st = 'full'; title = '오늘은 매수하는 날'; ic = 'sun'; sub = `${mk} · ${nA}종목 정상 매수`; }
-  const tip = esc(`${m.ok ? '시장 양호' : '약세장'}: 코스닥 ${m.kq.toFixed(2)} · 20일 평균 ${m.ma20.toFixed(2)} · 당일 ${pct(m.chg)}` + (m.sig && m.sig.length ? `\n반등 신호: ${m.sig.join(' · ')}` : m.ok ? '' : '\n반등 신호 없음'));
+  const tip = esc(`${m.ok ? '코스닥 양호' : '약세장'}: 코스닥 ${m.kq.toFixed(2)} · 20일 평균 ${m.ma20.toFixed(2)} · 당일 ${pct(m.chg)}` + (m.kospi ? `\n코스피 ${m.kospi.c.toFixed(2)} · 5일선 ${m.kospi.ma5.toFixed(2)}${m.kospi.ok5 ? ' (위)' : ' (아래 → 정상 매수 관망)'}` : '') + (m.sig && m.sig.length ? `\n반등 신호: ${m.sig.join(' · ')}` : m.ok ? '' : '\n반등 신호 없음'));
   return `<div class="bbn ${st}"><span class="bb-ic tip" tabindex="0" data-tip="${tip}"><img src="img/emoji/${ic}.png" alt="" width="52" height="52"><b class="bb-n">${nE}/${nA}</b></span>`
     + `<div class="bb-tx"><b class="bb-t">${title}</b><span class="bb-s">${esc(sub)}</span></div></div>`;
 }
@@ -487,7 +490,7 @@ function methodTV(D, st, mx) {
     <li><b>제외</b> — ETF·ETN·스팩·리츠·우선주, 일봉 130개 미만, 종가 1,000원 미만, 거래대금 50억 미만, 전날 고른 종목</li>
     <li><b>조건</b> — 당일 +2% 이상, 상한가 아님, 과열 아님(어제까지 5일 +20% 미만 · 20일 +40% 미만 · 당일 +16% 미만)</li>
     <li><b>최종 3종목</b> — <b>주도주 2</b>: 조건을 지킨 종목 중 그날 거래대금 큰 순 · <b>중형 주도주 1</b>: 거래대금 21위 밑에서 가장 큰 종목</li>
-    <li><b>진입 방식</b> — 선정일 종가(당일 시간외)에 삼. 시장 양호(코스닥 20일 평균 위 & 당일 −1% 초과)면 <b>정상 매수</b>(최고가 −10% 추적, +10% 넘으면 최소 +5% 확보, 최대 20일). 약세장이어도 반등 신호(코스닥 5일선 위·당일 안 빠짐 / 코스닥 2일 연속 상승 / 종목 52주 고점 −15% 안)가 있으면 <b>반등 매매</b>(+3% 뒤 최고가 −4% 추적, 최대 10일), 없으면 <b>미진입</b></li>
+    <li><b>진입 방식</b> — 선정일 종가(당일 시간외)에 삼. 시장 양호(코스닥 20일 평균 위 & 당일 −1% 초과)면 <b>정상 매수</b>(최고가 −10% 추적, +10% 넘으면 최소 +5% 확보, 최대 20일). 약세장이어도 반등 신호(코스닥 5일선 위·당일 안 빠짐 / 코스닥 2일 연속 상승 / 종목 52주 고점 −15% 안)가 있으면 <b>반등 매매</b>(+3% 뒤 최고가 −4% 추적, 최대 10일), 없으면 <b>미진입</b>. <b>코스닥이 양호해도 코스피가 5일선 아래면 정상 매수 대신 관망</b>(12/16~, 뽑히는 종목이 대부분 코스피 대형주라)</li>
     <li><b>★ 신고가 강세</b> — 52주 최고가 근처(−5% 안)에서 장 시작부터 2% 넘게 올라 출발한 종목은 시장이 약해도 사서 길게(고점에서 10% 빠지면 정리). 과거 105종목 평균 +8.2%, 약 6일에 한 번 나옴</li></ol>
     <div class="mwhy">2024.6~2026.11 전 종목 백테스트에서 가장 좋았던 방식이에요(+10% 익절·-6% 손절·10일 기준 종목당 <b class="up">+1.90%</b>). 진입 방식까지 더하면 진입 74%, 안 산 종목 0%로 친 평균 <b class="up">+2.12%</b>. 예전 점수순은 <b class="dn">-0.21%</b>로 무작위로 고른 것보다 나빴어요.</div>`;
   const S = D.stocks || [];
@@ -1274,7 +1277,7 @@ function stopExit(p) {
 }
 // 11/23 사용자: 미진입 규칙을 지난 종목에도 적용해 구분 — ① 약세장 미진입(선정일 16:00 시장 판정이 약세장이면 안 삼) ② 갭하락 미진입(다음날 시가가 손절선 아래)
 const noEntry = p => p.method === 'tv2' && (p.entry ? p.entry === 'skip' : p.mkt_ok === false) ? { k: 'weak' } : null;   // 11/23: 옛 방식 종목엔 진입 규칙 안 씀(가장 좋았던 전략으로 표시)   // ⑦: 약세장이어도 반등 매매는 진입   // 11/23: 미진입은 약세장 하나만 (갭하락 미진입 없앰)
-const weakTag = (p, sh) => `<span class="tag nent tip" tabindex="0" data-tip="${esc(`${md(p.day)} 선정 · 오늘은 안 사요(관망)\n` + whyLine(p.m20, p.mchg, p.dhi))}"><svg class="ban" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><line x1="3.4" y1="10.6" x2="10.6" y2="3.4"/></svg>관망</span>`;
+const weakTag = (p, sh) => `<span class="tag nent tip" tabindex="0" data-tip="${esc(`${md(p.day)} 선정 · 오늘은 안 사요(관망)\n` + (p.kpx ? kpLine(p.kp) : whyLine(p.m20, p.mchg, p.dhi)))}"><svg class="ban" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><line x1="3.4" y1="10.6" x2="10.6" y2="3.4"/></svg>관망</span>`;
 const stopTag = (p, se, sh) => se.gap ? `<span class="tag stop gap" title="${md(se.d)} 시가 ${pct(se.o, 1)} — 손절선 ${fmt(se.s)} 아래로 출발해서 안 샀다고 봄 · 전략 통계엔 0%">${sh ? '' : pct(se.o, 1) + ' '}갭하락 미진입</span>` : `<span class="tag stop" title="손절 ${md(se.d)}${se.og ? ` · 시가 ${pct(se.o, 1)}부터 손절선 아래라 시가에 팖` : ''} · 손절선 ${fmt(se.s)}${se.s !== p.stop ? ` (추천 ${fmt(p.stop)} → 진입가 −${STOP_CAP * 100}%로 짧게)` : ''}">${pct(se.r, 1)} 손절</span>`;
 // 전략별 비교 (11/11 사용자 통계 B): 종목마다 100만원, 선정일 종가 매수 → 규칙대로 팔았으면 지금 얼마
 const DAYC = {};
