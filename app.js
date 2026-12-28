@@ -58,13 +58,16 @@ window.logoErr = img => {
 };
 async function getJSON(u) { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }
 
+// 12/28 새 규칙: 관심 종목(entry watch)은 산 게 아니므로 예전 성과 통계에서 떼어 INDEX.watch 로
+function normIndex(N) { const P = N.perf || []; N.watch = P.filter(p => p.entry === 'watch'); N.perf = P.filter(p => p.entry !== 'watch'); return N; }
+const pfOf = (day, code) => { const f = p => p.day === day && p.code === code; return (INDEX.perf || []).find(f) || (INDEX.watch || []).find(f); };
 let INDEX = null, CUR = null, CURD = null, CHARTS = [], LIVE = null;
 
 async function init() {
   const sel2 = (id, all, cur, key, pre) => { const el = $(id); el.innerHTML = Object.entries(all).map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${pre}${v}</option>`).join('');
     el.onchange = () => { const q = new URLSearchParams(location.search); q.set(key, el.value); location.search = q.toString(); }; };
   sel2('#modeSel', MODES, MODE, 'mode', '모드: '); sel2('#laySel', LAYS, LAY, 'lay', '배치: ');
-  try { INDEX = await getJSON('data/index.json'); }
+  try { INDEX = normIndex(await getJSON('data/index.json')); }
   catch (e) { $('#stocks').innerHTML = `<div class="empty">데이터를 불러오지 못했습니다 (${esc(e.message)})</div>`; return; }
   $('#updated').textContent = '갱신 ' + INDEX.updated;
   const sel = $('#daySel');
@@ -73,7 +76,7 @@ async function init() {
   window.addEventListener('hashchange', route);
   try { LIVE = await getJSON('data/live.json'); } catch (e) { LIVE = null; }
   loadMkt(); setInterval(loadMkt, 3 * 60 * 1000);      // 시장 날씨 (장중 10분 · 장전 10분 · 저녁 30분 갱신)
-  setInterval(async () => { try { const L = await getJSON('data/live.json'); if (!LIVE || L.date !== LIVE.date || L.time !== LIVE.time) { LIVE = L; applyLive(); perfMini(); perfStrat(); renderGainers(); } } catch (e) { } }, 5 * 60 * 1000);
+  setInterval(async () => { try { const L = await getJSON('data/live.json'); if (!LIVE || L.date !== LIVE.date || L.time !== LIVE.time) { LIVE = L; applyLive(); renderPerfNew(); perfMini(); perfStrat(); renderGainers(); } } catch (e) { } }, 5 * 60 * 1000);
   renderPerf();
   route();
   newPickWatch();
@@ -106,9 +109,10 @@ async function newPickShow(N) {
   const kind = c => { const x = D && D.stocks.find(y => y.code === c); return ({ swing: '미리 담을 종목', lead: '주도주', mid: '중형 주도주' })[x && x.kind] || '급등 후보'; };
   let t = document.querySelector('.ntoast');
   if (!t) { t = document.createElement('div'); t.className = 'ntoast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
-  t.innerHTML = `<div class="nt-h"><span class="nt-dot"></span>새 종목이 나왔어요<button type="button" class="nt-x" aria-label="닫기">×</button></div>`
+  const g = D && D.rg, w = g ? RG.words(D) : null;      // 12/28: 새 규칙은 장세 → 할 일
+  t.innerHTML = `<div class="nt-h"><span class="nt-dot"></span>${w ? w.t : '새 종목이 나왔어요'}<button type="button" class="nt-x" aria-label="닫기">×</button></div>`
     + `<div class="nt-s">${dname(N.latest)} 마감 기준 · ${esc((N.updated || '').slice(11))} 업데이트</div>`
-    + d0.stocks.map(x => `<div class="nt-r"><span>${logo(x.code, x.name, 16)}${esc(x.name)}<i>${kind(x.code)}</i></span><b class="${cls(x.chg)}">${pct(x.chg, 1)}</b></div>`).join('')
+    + (w ? `<div class="nt-em">${esc(w.a)}</div>` + g.reb.map(x => `<div class="nt-r"><span>${logo(x.code, x.name, 16)}${esc(x.name)}<i>급락장 종목</i></span><b class="dn">5일 ${pct(x.r5, 1)}</b></div>`).join('') : d0.stocks.map(x => `<div class="nt-r"><span>${logo(x.code, x.name, 16)}${esc(x.name)}<i>${kind(x.code)}</i></span><b class="${cls(x.chg)}">${pct(x.chg, 1)}</b></div>`).join(''))
     + `<div class="nt-b"><button type="button" class="nt-go">보러 가기</button><button type="button" class="nt-later">나중에</button></div>`;
   const hd = document.querySelector('header.top'); t.style.top = ((hd ? hd.getBoundingClientRect().bottom : 0) + 10) + 'px';
   t.classList.add('on');
@@ -116,7 +120,7 @@ async function newPickShow(N) {
   const close = () => { t.classList.remove('on'); document.title = T0; };
   t.querySelector('.nt-x').onclick = close; t.querySelector('.nt-later').onclick = close;
   t.querySelector('.nt-go').onclick = () => { close();
-    INDEX = N; $('#updated').textContent = '갱신 ' + INDEX.updated;
+    INDEX = normIndex(N); $('#updated').textContent = '갱신 ' + INDEX.updated;
     $('#daySel').innerHTML = INDEX.days.map(d => `<option value="${d.day}">${dname(d.day)} 마감 · ${d.stocks.map(s => esc(s.name)).join(', ')}</option>`).join('');
     renderPerf(); if (location.hash.slice(1) === N.latest) renderDay(N.latest); else location.hash = N.latest; };
 }
@@ -135,14 +139,14 @@ async function renderDay(day, top = true) {
   try { D = await getJSON(`data/days/${day}.json`); CURD = D; }
   catch (e) { $('#stocks').innerHTML = `<div class="empty">${day} 데이터가 없습니다</div>`; return; }
   const latest = day === INDEX.latest;
-  $('#dayhead').innerHTML = `<h1>${dname(day)} 마감 기준 주목 종목 BEST3</h1><span class="meta">${latest ? '최신 · ' : '지난 날짜 · '}다음 거래일 장에서 볼 종목 · 생성 ${esc(D.made || '')}</span>${mktBox(D)}`;
+  $('#dayhead').innerHTML = `<h1>${dname(day)} 마감 기준${D.rg ? '' : ' 주목 종목 BEST3'}</h1><span class="meta">${latest ? '최신 · ' : '지난 날짜 · '}${D.rg ? '다음 거래일에 할 일' : '다음 거래일 장에서 볼 종목'} · 생성 ${esc(D.made || '')}</span>${D.rg ? RG.html(D) : mktBox(D)}`; RG.draw(D);
   $('#jump').innerHTML = jumpHTML(D);
   $('#jump').querySelectorAll('a').forEach(a => a.onclick = () => goTo(+a.dataset.k));
   $('#summary').innerHTML = summary(D);
   $('#summary').querySelectorAll('tr[data-k]').forEach(tr => tr.onclick = () => goTo(+tr.dataset.k));
   const box = $('#stocks'); box.innerHTML = '';
   D.stocks.forEach((s, i) => { const el = card(s, i); box.appendChild(el); CHARTS.push(buildChart(el, s)); bindScore(el, s); if (TF !== 'D') setTF(el, s, TF); });
-  $('#method').innerHTML = methodHTML(D);
+  $('#method').innerHTML = D.rg ? RG.method(D) : methodHTML(D);
   if (TABBED.includes(LAY)) goTo(0, false);
   renderArchive(day);
   motion();
@@ -179,17 +183,18 @@ if ('ResizeObserver' in window) new ResizeObserver(() => document.documentElemen
 function cur(code, day) {
   const L = LIVE && LIVE.prices && LIVE.prices[code];
   if (L && LIVE.date >= day) return { p: L.p, o: L.o, h: L.h, l: L.l, v: L.v, d: LIVE.date, label: `${md(LIVE.date)} ${LIVE.time}${LIVE.closed ? ' · 장 마감' : ' · 10분 간격'}`, live: true };
-  const pf = (INDEX.perf || []).find(p => p.day === day && p.code === code);
+  const pf = pfOf(day, code);
   if (pf && pf.last) return { p: pf.last.c, d: pf.last.d, label: `${md(pf.last.d)} 종가` };
   return null;
 }
+const PW = () => CURD && CURD.rg ? { p: '선정일 종가', a: '선정 후' } : { p: '진입가', a: '진입 후' };   // 12/28: 새 규칙 날의 3종목은 관심 종목
 function levelOf(s, k) { return (s.levels || []).find(l => l.kind === k); }
 function firstTarget(s, ref) { return (s.levels || []).filter(l => l.kind === '목표' && l.price > ref).sort((a, b) => a.price - b.price)[0] || levelOf(s, '저항2'); }
 function nowHTML(s) {
   const c = cur(s.code, CUR);
   if (!c) return `<span class="t">현재가</span><span class="v muted">아직 없음 <small>다음 장부터</small></span>`;
   const r = (c.p / s.close - 1) * 100;
-  return `<span class="t">현재가 · ${esc(c.label)}</span><span class="v ${cls(r)}">${fmt(c.p)} <small>진입 후 ${pct(r)}</small></span>`;
+  return `<span class="t">현재가 · ${esc(c.label)}</span><span class="v ${cls(r)}">${fmt(c.p)} <small>${PW().a} ${pct(r)}</small></span>`;
 }
 function distHTML(s) {
   const c = cur(s.code, CUR), ref = c ? c.p : s.close, stop = levelOf(s, '손절'), r1 = levelOf(s, '저항1');
@@ -207,8 +212,8 @@ function kindChip(s, sm) {
 }
 function jumpHTML(D) {
   return D.stocks.map((s, i) => { const x = retNow(s.code, D.day, s.close);
-    const pf = (INDEX.perf || []).find(p => p.day === D.day && p.code === s.code), se = pf && pf.method === 'tv2' && stopExit(pf);   // 11/23 옛 방식은 손절 칩 대신 최고점 · 11/17 사용자: 손절된 종목은 진입 후 % 앞에 칩
-    return `<a href="javascript:void(0)" data-k="${i}" title="${x ? '진입 후 · ' + esc(x.c.label) : '아직 현재가 없음'}"><span class="r">${i + 1}</span>${logo(s.code, s.name, 18)}${esc(s.name)}${kindChip(s, 1)} ${se ? stopTag(pf, se) : pf && pf.method !== 'tv2' ? oldHiTag(pf) : ''}<span class="pv ${x ? cls(x.r) : ''}">${x ? pct(x.r) : '-'}</span><span class="jl">진입 후</span></a>`; }).join('');
+    const pf = D.rg ? null : pfOf(D.day, s.code), se = pf && pf.method === 'tv2' && stopExit(pf);   // 11/23 옛 방식은 손절 칩 대신 최고점 · 11/17 사용자: 손절된 종목은 진입 후 % 앞에 칩
+    return `<a href="javascript:void(0)" data-k="${i}" title="${x ? PW().a + ' · ' + esc(x.c.label) : '아직 현재가 없음'}"><span class="r">${i + 1}</span>${logo(s.code, s.name, 18)}${esc(s.name)}${kindChip(s, 1)} ${se ? stopTag(pf, se) : pf && pf.method !== 'tv2' ? oldHiTag(pf) : ''}<span class="pv ${x ? cls(x.r) : ''}">${x ? pct(x.r) : '-'}</span><span class="jl">${PW().a}</span></a>`; }).join('');
 }
 function applyLive() {
   if (!CURD) return;
@@ -340,7 +345,7 @@ function whyLine(m20, mchg, dhi) {
 function skipTip(s) { const m = (CURD && CURD.market) || {};
   const m20 = m.kq && m.ma20 ? (m.kq / m.ma20 - 1) * 100 : null;
   return esc('오늘은 안 사요\n' + (s.entry && s.entry.kpx ? kpLine(m.kospi) : whyLine(m20, m.chg, s.entry && s.entry.dhi))); }
-function entChip(s, sm) { const m = entOf(s), E = ENTM[m]; if (!E) return '';
+function entChip(s, sm) { if (CURD && CURD.rg) return sm ? '' : '<span class="ent skip" title="그날 돈이 몰린 종목 · 매수 신호 아님">관심 종목</span>'; const m = entOf(s), E = ENTM[m]; if (!E) return '';
   if (m === 'skip') return `<span class="ent skip tip${sm ? ' sm' : ''}" tabindex="0" data-tip="${skipTip(s)}"><svg class="ban" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><line x1="3.4" y1="10.6" x2="10.6" y2="3.4"/></svg>${E[0]}</span>`;
   const why = s.entry && s.entry.why && s.entry.why.length ? ' · ' + s.entry.why.join(' · ') : '';
   const star = s.entry && s.entry.star ? `<span class="ent star tip${sm ? ' sm' : ''}" tabindex="0" data-tip="${esc(STAR_TIP)}">★ 신고가 강세</span>` : '';
@@ -374,15 +379,15 @@ function summary(D) {
     const iv = (s.inv || [])[0] || {}, fo = (iv.frgn || 0) + (iv.orgn || 0);
     const ch = chipOf((s.why && s.why[0]) || (s.notes || [])[0] || '').chips[0];
     const r = c ? (c.p / B - 1) * 100 : null;
-    const pf = (INDEX.perf || []).find(p => p.day === D.day && p.code === s.code), se = pf && pf.method === 'tv2' && stopExit(pf);   // 11/23 옛 방식은 손절 칩 대신 최고점 · 11/17 사용자
+    const pf = D.rg ? null : pfOf(D.day, s.code), se = pf && pf.method === 'tv2' && stopExit(pf);   // 11/23 옛 방식은 손절 칩 대신 최고점 · 11/17 사용자
     const ds = (l, k) => l ? `<span class="${k}">${pct((l.price / ref - 1) * 100, 1)}</span> <small>${fmt(l.price)}</small>` : '-';
     return `<tr data-k="${i}"><td class="l"><span class="rk">${i + 1}</span></td><td class="l nmtd"><span class="nmcell">${logo(s.code, s.name, 20)}<b>${esc(s.name)}</b></span></td><td class="kc">${kindChip(s, 1)}</td>
       <td class="g1">${fmt(B)} <small class="${cls(s.chg)}">(${pct(s.chg)})</small></td><td class="g2">${c ? fmt(c.p) : '-'}</td><td class="g2 ${cls(r)}">${se ? stopTag(pf, se) + ' ' : pf && pf.method !== 'tv2' ? oldHiTag(pf) + ' ' : ''}${c ? pct(r) : '-'}</td>
       <td class="l">${ch ? `<span class="cc" style="--c:${fixC(ch[1])}">${esc(ch[0])}</span>` : ''}</td><td>${ds(stop, 'dn')}</td><td>${ds(tg, 'up')}</td><td><b>${rr}</b></td><td class="${cls(fo)}">${fo > 0 ? '+' : ''}${fmt(fo)}억</td><td>${s.rsi ?? '-'}</td></tr>`;
   }).join('');
   const c0 = D.stocks.length ? cur(D.stocks[0].code, D.day) : null;
-  return `<h2>한눈에 보기 <small>회색 = 분석 시점(${dname(D.day)} 종가) · 노랑 = 지금${c0 ? ` (${esc(c0.label)})` : ''} · 손절·목표까지는 현재가 기준 · 행을 누르면 그 종목으로</small></h2>
-  <div class="tblwrap"><table class="perf sumt"><tr><th class="l">#</th><th class="l" colspan="2">종목</th><th class="g1">진입가</th><th class="g2">현재가</th><th class="g2">진입 후</th><th class="l">핵심</th><th>손절까지</th><th>첫 목표까지</th><th>손익비</th><th>외+기(당일)</th><th>RSI</th></tr>${rows}</table></div>`;
+  return `<h2>${D.rg ? '관심 종목 한눈에 보기' : '한눈에 보기'} <small>회색 = 분석 시점(${dname(D.day)} 종가) · 노랑 = 지금${c0 ? ` (${esc(c0.label)})` : ''} · 손절·목표까지는 현재가 기준 · 행을 누르면 그 종목으로</small></h2>
+  <div class="tblwrap"><table class="perf sumt"><tr><th class="l">#</th><th class="l" colspan="2">종목</th><th class="g1">${PW().p}</th><th class="g2">현재가</th><th class="g2">${PW().a}</th><th class="l">핵심</th><th>손절까지</th><th>첫 목표까지</th><th>손익비</th><th>외+기(당일)</th><th>RSI</th></tr>${rows}</table></div>`;
 }
 // ── 선정 점수: 머리줄 칩 → 차트 위에 떠서 펼치는 항목별 점수표 ──
 const scMax = s => (s.items || []).reduce((a, x) => a + (x.max || 0), 0);
@@ -478,7 +483,7 @@ function tvRows(s) {
     ['당일 +2% 이상', `${ok(s.chg >= 2 && s.chg < 29.5)}${pct(s.chg)}`],
     ['과열 아님', hot == null ? '-' : `${ok(hot)}5일 ${pct(s.r5, 0)} · 20일 ${pct(s.r20, 0)}${s.chg >= 16 ? ` · 당일 ${pct(s.chg, 0)}` : ''}`],
     ['52주 고점 · 시가 출발', s.entry && s.entry.dhi != null ? `${pct(s.entry.dhi, 0)} · ${s.entry.gap != null ? pct(s.entry.gap, 1) : '-'}${s.entry.star ? ' <b class="up">★</b>' : ''}` : '-'],
-    ['진입', s.entry ? entChip(s, 1) : '-'],
+    ...(CURD && CURD.rg ? [] : [['진입', s.entry ? entChip(s, 1) : '-']]),
     ['손절', st ? `${fmt(st.price)} <small>${pct((st.price / s.close - 1) * 100, 1)} · ${esc(String(st.basis || '').replace(/ →.*$/, '').replace(/ 이탈$/, ''))}</small>` : '-'],
   ];
 }
@@ -524,7 +529,7 @@ function card(s, i) {
   ].filter(Boolean).join('');
   el.innerHTML = `
   <div class="cardhead"><span class="rank">${i + 1}</span>${logo(s.code, s.name, 30)}<span class="nm">${esc(s.name)}</span>${kindChip(s)}<span class="cd">${s.code} · ${esc(s.sector || '')}</span>
-    <div class="pbx base"><span class="t">진입가 · ${dname(CUR)} 종가 (분석 시점)</span><span class="v px" data-v="${s.close}" data-p="${s.chg}">${fmt(s.close)} <small class="day">(${pct(s.chg)})</small></span></div>
+    <div class="pbx base"><span class="t">${CURD && CURD.rg ? `선정일 종가 · ${dname(CUR)}` : `진입가 · ${dname(CUR)} 종가 (분석 시점)`}</span><span class="v px" data-v="${s.close}" data-p="${s.chg}">${fmt(s.close)} <small class="day">(${pct(s.chg)})</small></span></div>
     <span class="parr">→</span><div class="pbx now" data-now="${s.code}">${nowHTML(s)}</div><span class="dist" data-dist="${s.code}">${distHTML(s)}</span>${scoreChip(s)}
     <div class="chips">${chips}</div></div>
   <div class="chartrow"><div class="chartwrap"><div class="ohlc"></div><div class="chart"></div></div><div class="side"></div></div>
@@ -550,15 +555,15 @@ function levelsTable(s) {
   const lv = (s.levels || []).concat(extra)
     .sort((a, b) => b.price - a.price || (KORD[a.kind] ?? 9) - (KORD[b.kind] ?? 9));
   const rows = lv.map((l, j) => l.kind === '진입가' || l.kind === '현재가'
-    ? `<tr data-j="${j}" class="${l.kind === '진입가' ? 'baserow' : 'currow'}"><td><span class="k ${kcls(l.kind)}">${l.kind}</span></td><td><b>${fmt(l.price)}</b></td><td class="${cls(l.price - C)}">${l.kind === '진입가' ? '0.0%' : pct((l.price / C - 1) * 100, 1)}</td><td class="b">${esc(l.basis)}</td></tr>`
+    ? `<tr data-j="${j}" class="${l.kind === '진입가' ? 'baserow' : 'currow'}"><td><span class="k ${kcls(l.kind)}">${l.kind === '진입가' ? PW().p : l.kind}</span></td><td><b>${fmt(l.price)}</b></td><td class="${cls(l.price - C)}">${l.kind === '진입가' ? '0.0%' : pct((l.price / C - 1) * 100, 1)}</td><td class="b">${esc(l.basis)}</td></tr>`
     : `<tr data-j="${j}"><td><span class="k ${kcls(l.kind)}">${esc(l.kind)}</span></td><td>${fmt(l.price)}</td><td class="${cls(l.price - C)}">${pct((l.price / C - 1) * 100, 1)}</td><td class="b">${esc(l.basis)}</td></tr>`).join('');
   const stop = lv.find(l => l.kind === '손절'); const r1 = lv.filter(l => l.kind === '저항1')[0]; const tg = lv.filter(l => l.kind === '목표').sort((a, b) => a.price - b.price)[0];
   let rr = '';
   if (stop && (r1 || tg)) {
     const risk = (1 - stop.price / C) * 100;
-    rr = `<div class="rr"><small>진입가 기준</small> 손절까지 <b class="dn">-${risk.toFixed(1)}%</b>${r1 ? ` · 저항1까지 <b class="up">${pct((r1.price / C - 1) * 100, 1)}</b>` : ''}${tg ? ` · 첫 목표까지 <b class="up">${pct((tg.price / C - 1) * 100, 1)}</b> (손익비 ${((tg.price / C - 1) * 100 / risk).toFixed(1)})` : ''}</div>`;
+    rr = `<div class="rr"><small>${PW().p} 기준</small> 손절까지 <b class="dn">-${risk.toFixed(1)}%</b>${r1 ? ` · 저항1까지 <b class="up">${pct((r1.price / C - 1) * 100, 1)}</b>` : ''}${tg ? ` · 첫 목표까지 <b class="up">${pct((tg.price / C - 1) * 100, 1)}</b> (손익비 ${((tg.price / C - 1) * 100 / risk).toFixed(1)})` : ''}</div>`;
   }
-  return `<table class="lvt" data-lv='${esc(JSON.stringify(lv))}'><tr><th>구분</th><th>가격</th><th>진입가 대비</th><th style="text-align:left">근거</th></tr>${rows}</table>${rr}`;
+  return `<table class="lvt" data-lv='${esc(JSON.stringify(lv))}'><tr><th>구분</th><th>가격</th><th>${PW().p} 대비</th><th style="text-align:left">근거</th></tr>${rows}</table>${rr}`;
 }
 function invTable(inv, rows) {
   if (!inv.length) return '<div class="hint">수급 데이터 없음</div>';
@@ -723,7 +728,7 @@ function buildChart(el, s, tf = 'D', mrows = null) {
   candle.setData(rows.map((r, i) => ({ time: T[i], open: r.o, high: r.h, low: r.l, close: r.c })));
   const baseMk = pickI >= 0 ? [{ time: T[pickI], position: 'aboveBar', shape: 'arrowDown', color: ORG, text: '선정', size: 1.6 }] : [];
   const candleMk = LW.createSeriesMarkers(candle, baseMk);
-  const ENTPL = candle.createPriceLine({ price: s.close, color: ENT, lineWidth: 2, lineStyle: LW.LineStyle.Solid, axisLabelVisible: true, title: '진입가' });
+  const ENTPL = candle.createPriceLine({ price: s.close, color: ENT, lineWidth: 2, lineStyle: LW.LineStyle.Solid, axisLabelVisible: true, title: PW().p });
   const stopLv = levelOf(s, '손절');      // 축에는 현재가·진입가·손절만 상시 표시
   const STOPPL = stopLv ? candle.createPriceLine({ price: stopLv.price, color: DARK ? '#E5E7EB' : '#111111', lineWidth: 1, lineStyle: LW.LineStyle.SparseDotted, axisLabelVisible: true, title: '손절' }) : null;
   add({ g: 'candle', kind: 'candle', series: candle });
@@ -1065,7 +1070,7 @@ function buildChart(el, s, tf = 'D', mrows = null) {
   const near = (a, b) => Math.abs(a - b) <= Math.abs(b) * 0.002;
   function axHide(ps) {
     const lastC = rows[N - 1].c;
-    ENTPL.applyOptions({ axisLabelVisible: !ps.some(p => near(p, s.close)), title: ps.some(p => near(p, s.close)) ? '' : '진입가' });
+    ENTPL.applyOptions({ axisLabelVisible: !ps.some(p => near(p, s.close)), title: ps.some(p => near(p, s.close)) ? '' : PW().p });
     if (STOPPL) STOPPL.applyOptions({ axisLabelVisible: !ps.some(p => near(p, stopLv.price)), title: ps.some(p => near(p, stopLv.price)) ? '' : '손절' });
     candle.applyOptions({ lastValueVisible: !ps.some(p => near(p, lastC)) });
   }
@@ -1233,7 +1238,9 @@ function renderGainers() {
 // 11/23 사용자: 성과·전략 통계는 새 선정 방식(tv2, 11/23 선정분)부터. 옛 방식(점수순) 종목은 기록·카드에만 남김
 const NEWM = p => p.method === 'tv2';
 const OLDN = () => (INDEX.perf || []).filter(p => !NEWM(p)).length;
+function renderPerfNew() { const e = $('#perfNew'); if (e) e.innerHTML = RG.perf(); }
 function renderPerf() {
+  renderPerfNew();
   const PA = INDEX.perf || [], P = PA.filter(NEWM);
   const H = ['1', '3', '5', '10'];
   // 11/23 사용자: 미진입(약세장·갭하락) 종목은 통계에서 빼고 진입한 종목만 평균
@@ -1571,7 +1578,7 @@ async function perfMini() {
   const dt = el.querySelector('.pm-olds'); if (dt) dt.addEventListener('toggle', () => { OLD_OPEN = dt.open; });
 }
 function renderArchive(day) {
-  $('#archList').innerHTML = INDEX.days.map(d => `<a href="#${d.day}" class="${d.day === day ? 'cur' : ''}"><span class="d">${dname(d.day)} 마감</span>${d.stocks.map(s => { const pf = (INDEX.perf || []).find(p => p.day === d.day && p.code === s.code), x = pf ? retNow(s.code, d.day, pf.base) : null;
+  $('#archList').innerHTML = INDEX.days.map(d => `<a href="#${d.day}" class="${d.day === day ? 'cur' : ''}"><span class="d">${dname(d.day)} 마감</span>${d.stocks.map(s => { const pf = pfOf(d.day, s.code), x = pf ? retNow(s.code, d.day, pf.base) : null;
     return `<span class="as">${logo(s.code, s.name, 15)}${esc(s.name)} <span class="${x ? cls(x.r) : ''}">${x ? pct(x.r) : '-'}</span></span>`; }).join('')}</a>`).join('');   // 11/13 사용자: 종목마다 한 줄, '진입 후 지금 등락' 문구 뺌
 }
 
