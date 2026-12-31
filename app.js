@@ -371,23 +371,22 @@ function mktBox(D) {
   return `<div class="bbn ${st}"><span class="bb-ic tip" tabindex="0" data-tip="${tip}"><img src="img/emoji/${ic}.png" alt="" width="52" height="52"><b class="bb-n">${nE}/${nA}</b></span>`
     + `<div class="bb-tx"><b class="bb-t">${title}</b><span class="bb-s">${esc(sub)}</span></div></div>`;
 }
+// 종목 표 (12/31 사용자 확정 S6 위치바): 핵심·외+기·RSI 뺌, 손절가 ─ 지금 위치 ─ 목표가를 한 막대로
 function summary(D) {
+  const W = PW(), c0 = D.stocks.length ? cur(D.stocks[0].code, D.day) : null;
   const rows = D.stocks.map((s, i) => {
-    const B = s.close, c = cur(s.code, D.day), ref = c ? c.p : B;
-    const stop = levelOf(s, '손절'), tg = firstTarget(s, ref);
-    const rr = stop && tg && stop.price < ref ? ((tg.price / ref - 1) / (1 - stop.price / ref)).toFixed(1) : '-';
-    const iv = (s.inv || [])[0] || {}, fo = (iv.frgn || 0) + (iv.orgn || 0);
-    const ch = chipOf((s.why && s.why[0]) || (s.notes || [])[0] || '').chips[0];
-    const r = c ? (c.p / B - 1) * 100 : null;
+    const B = s.close, c = cur(s.code, D.day), ref = c ? c.p : B, r = c ? (c.p / B - 1) * 100 : null;
+    const stop = levelOf(s, '손절'), tg = firstTarget(s, ref), d = l => pct((l.price / ref - 1) * 100, 1);
+    const rr = stop && tg && stop.price < ref && tg.price > ref ? ((tg.price / ref - 1) / (1 - stop.price / ref)).toFixed(1) : '-';   // 손절가 밑이나 목표가 위면 의미 없음
     const pf = D.rg ? null : pfOf(D.day, s.code), se = pf && pf.method === 'tv2' && stopExit(pf);   // 11/23 옛 방식은 손절 칩 대신 최고점 · 11/17 사용자
-    const ds = (l, k) => l ? `<span class="${k}">${pct((l.price / ref - 1) * 100, 1)}</span> <small>${fmt(l.price)}</small>` : '-';
-    return `<tr data-k="${i}"><td class="l"><span class="rk">${i + 1}</span></td><td class="l nmtd"><span class="nmcell">${logo(s.code, s.name, 20)}<b>${esc(s.name)}</b></span></td><td class="kc">${kindChip(s, 1)}</td>
-      <td class="g1">${fmt(B)} <small class="${cls(s.chg)}">(${pct(s.chg)})</small></td><td class="g2">${c ? fmt(c.p) : '-'}</td><td class="g2 ${cls(r)}">${se ? stopTag(pf, se) + ' ' : pf && pf.method !== 'tv2' ? oldHiTag(pf) + ' ' : ''}${c ? pct(r) : '-'}</td>
-      <td class="l">${ch ? `<span class="cc" style="--c:${fixC(ch[1])}">${esc(ch[0])}</span>` : ''}</td><td>${ds(stop, 'dn')}</td><td>${ds(tg, 'up')}</td><td><b>${rr}</b></td><td class="${cls(fo)}">${fo > 0 ? '+' : ''}${fmt(fo)}억</td><td>${s.rsi ?? '-'}</td></tr>`;
+    const bar = stop && tg ? `<span class="sq-b tip" tabindex="0" style="--x:${Math.max(3, Math.min(97, (ref - stop.price) / (tg.price - stop.price) * 100)).toFixed(1)}%" data-tip="${esc(`${c ? '현재가' : W.p} ${fmt(ref)}\n${ref <= stop.price ? '손절가 아래로 내려왔어요' : `손절가까지 ${d(stop)}`} · ${ref >= tg.price ? '목표가를 넘었어요' : `목표가까지 ${d(tg)}`}`)}"><i></i></span>` : '<span></span>';
+    return `<tr data-k="${i}"><td class="nm"><div class="sq-n"><span class="no">${i + 1}</span>${logo(s.code, s.name, 22)}<b>${esc(s.name)}</b><span class="ck">${kindChip(s, 1)}</span></div></td>
+      <td data-l="${W.p}"><span class="sq-p"><b>${fmt(B)}</b><small class="${cls(s.chg)}">${pct(s.chg, 1)}</small></span></td><td data-l="현재가"><b>${c ? fmt(c.p) : '-'}</b></td>
+      <td data-l="${W.a}" class="${cls(r)}">${se ? stopTag(pf, se) + ' ' : pf && pf.method !== 'tv2' ? oldHiTag(pf) + ' ' : ''}<b>${c ? pct(r, 1) : '-'}</b></td>
+      <td class="bar"><div class="sq-r"><b class="dn">${stop ? fmt(stop.price) : '-'}</b>${bar}<b class="up">${tg ? fmt(tg.price) : '-'}</b></div></td><td data-l="손익비"><b>${rr}</b></td></tr>`;
   }).join('');
-  const c0 = D.stocks.length ? cur(D.stocks[0].code, D.day) : null;
-  return `<h2>${D.rg ? '관심 종목 한눈에 보기 <span class="nosig">매수 신호 아님</span>' : '한눈에 보기'} <small>회색 = 분석 시점(${dname(D.day)} 종가) · 노랑 = 지금${c0 ? ` (${esc(c0.label)})` : ''} · 손절·목표까지는 현재가 기준 · 행을 누르면 그 종목으로</small></h2>
-  <div class="tblwrap"><table class="perf sumt"><tr><th class="l">#</th><th class="l" colspan="2">종목</th><th class="g1">${PW().p}</th><th class="g2">현재가</th><th class="g2">${PW().a}</th><th class="l">핵심</th><th>손절까지</th><th>첫 목표까지</th><th>손익비</th><th>외+기(당일)</th><th>RSI</th></tr>${rows}</table></div>`;
+  return `<h2>${D.rg ? '관심 종목 한눈에 보기 <span class="nosig">매수 신호 아님</span>' : '한눈에 보기'} <small>${c0 ? `현재가 ${esc(c0.label)} · 점 = 지금 위치` : `현재가는 다음 장부터 · 점 = ${W.p} 위치`}</small></h2>
+  <div class="tblwrap"><table class="sumt"><tr><th class="l">종목</th><th><span class="sq-p"><span>${W.p}</span><small></small></span></th><th>현재가</th><th>${W.a}</th><th><div class="sq-r"><span>손절가</span><span class="c">지금 위치</span><span>목표가</span></div></th><th>손익비</th></tr>${rows}</table></div>`;
 }
 // ── 선정 점수: 머리줄 칩 → 차트 위에 떠서 펼치는 항목별 점수표 ──
 const scMax = s => (s.items || []).reduce((a, x) => a + (x.max || 0), 0);

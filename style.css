@@ -145,9 +145,6 @@ ul.cl.hl li.can:hover{background:#FFF4E5}
 body:not(.lay-basic) .summary{display:block}
 .sumt tr[data-k]{cursor:pointer}
 .sumt tr[data-k]:hover td{background:var(--hov,#FFF4E5)}
-.sumt .rk{display:inline-block;min-width:20px;text-align:center;background:var(--navy);color:#fff;border-radius:3px;font-weight:800;font-size:12px}
-.sumt .nmcell{display:inline-flex;align-items:center}
-.sumt td{font-size:13px}
 .dsel{font:inherit;font-size:13px;padding:4px 8px;border-radius:3px;border:1px solid #6B7AA1;background:#1F2B47;color:#fff}
 
 /* ═════════ 모드 (색) ═════════ */
@@ -168,7 +165,7 @@ body:not(.lay-basic) .summary{display:block}
 .dk .tag.stop,.dk .k.stop{background:#E5E7EB;color:#111}
 .dk .arch a.cur{background:color-mix(in srgb,var(--up) 15%,var(--panel))}
 .dk .side h3{background:var(--navy2)}
-.dk .jump a .r,.dk .sumt .rk{background:var(--navy2)}
+.dk .jump a .r{background:var(--navy2)}
 .dk button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:3px}
 .dk .perf th{background:var(--panel2)}
 /* 다크 (HTS 야간) */
@@ -202,7 +199,7 @@ body:not(.lay-basic) .summary{display:block}
 .lay-card .pn{padding:18px 22px}
 .lay-card .k,.lay-card .cc{border-radius:6px}
 .lay-card .jump a{border:0;border-radius:999px;padding:8px 16px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.lay-card .jump a .r,.lay-card .sumt .rk{border-radius:999px}
+.lay-card .jump a .r{border-radius:999px}
 .lay-card .invread,.lay-card .stat,.lay-card .arch a{border-radius:12px}
 .lay-card .ohlc{border-radius:8px}
 
@@ -261,7 +258,7 @@ body:not(.lay-basic) .summary{display:block}
 .srcchip{white-space:nowrap;max-width:100%;min-width:0}
 .srcchip .sn{flex:none}
 .srcchip .st{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:240px}
-.jump a,.sumt .nmcell,.cardhead .cd{white-space:nowrap}
+.jump a,.cardhead .cd{white-space:nowrap}
 
 /* ═════════ 효과 ═════════ */
 .rv{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease}
@@ -311,9 +308,6 @@ body.w-full main{max-width:none !important}
 .dist{font-size:12.5px;color:var(--sub);white-space:nowrap}
 .dist small{font-size:11px}
 .cardhead .px{font-size:18px}
-.sumt th.g1,.sumt td.g1{background:color-mix(in srgb,var(--sub) 9%,var(--panel))}
-.sumt th.g2,.sumt td.g2{background:color-mix(in srgb,#EA580C 11%,var(--panel))}
-.sumt td small{color:var(--sub);font-size:11px}
 .k.base{--c:#6B7280}
 .lvt tr.baserow td{background:color-mix(in srgb,var(--sub) 10%,var(--panel));border-top:2px solid color-mix(in srgb,var(--sub) 50%,var(--panel));border-bottom:2px solid color-mix(in srgb,var(--sub) 50%,var(--panel))}
 .ohlc .pk{background:#EA580C;color:#fff;border-radius:2px;padding:0 4px;font-size:11px}
@@ -529,7 +523,6 @@ body.resizing .hspl,body.resizing:has(.hspl.on) *{cursor:row-resize !important}
 .kind.hot{background:#FFE4E1;color:#C4161C}
 .kind.swing{background:#E0F2F1;color:#0E7490}
 .dk .kind.hot{background:#4A1A1C;color:#FF8A8A}.dk .kind.swing{background:#0F3B40;color:#7DD3DC}
-.sumt td.nmtd,.sumt td.kc{width:1%;white-space:nowrap}.sumt td.kc{text-align:right;padding-left:20px}   /* 표: 칩은 따로 칸 — 가장 긴 종목명에서 약 5칸 띄우고 칩끼리 오른쪽 끝 맞춤 */
 .jump a .kind{margin-left:10px}
 .jump a .pv,.jump a .jl{align-self:baseline}   /* '진입 후'를 등락률 글자와 같은 줄 높이에 */
 /* 왜 주목하나 수급 문장에 마우스 → 수급 칸 강조 */
@@ -761,7 +754,6 @@ body.resizing .hspl,body.resizing:has(.hspl.on) *{cursor:row-resize !important}
 .pm-f .tag.stop,.dk .pm-f .tag.stop{background:linear-gradient(90deg,#2962FF,#4FA3FF);color:#fff}
 /* 11/17 한눈에 보기: 진입 후 % 앞 손절 칩 */
 .sumt .tag.stop,#jump .tag.stop{display:inline-block;background:linear-gradient(90deg,#2962FF,#4FA3FF);color:#fff;font-size:11px;line-height:17px;padding:0 5px;border-radius:3px;font-weight:400;vertical-align:1px;white-space:nowrap}
-.sumt td.g2{white-space:nowrap}
 #jump .tag.stop{margin-right:4px}
 /* 11/23 새 선정 방식: 주도주·중형 주도주 칩, 시장 필터 상자 */
 .kind.lead{background:#FFEDD5;color:#C2410C}.kind.mid{background:#EDE9FE;color:#6D28D9}
@@ -841,8 +833,21 @@ tr.nent td{color:var(--sub)}.stat.nent-all{color:var(--sub)}.stat.nent-all small
 .dk .rg,.dk .rg-pf{--rg-r:#FF6B7D;--rg-r2:#FF97A3;--rg-g:#3FCB93;--rg-g2:#86E5BE;--rg-l:#7F90AD;--rg-e:#A9B6CC;--rg-n1:#E5E9F2;--rg-n2:#B8C2D4}
 /* 12/31 사용자: 박스가 너무 크고 그래프가 억지로 늘어나 보임 → 관심 종목 표와 나란히, 그래프는 작은 고정 크기 */
 .rgwrap{container-type:inline-size}.rgrow>div:empty{display:none}
-.rgrow.on{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0 16px}.rgrow.on>*{min-width:0;margin:0}.rgrow.on .sumt th,.rgrow.on .sumt td{padding-inline:4px}.rgrow.on .sumt td.kc{padding-left:10px}.rgrow.on>.box{border-radius:12px;border-color:transparent;padding:14px 16px 10px}
-@container (min-width:1240px){.rgrow.on{grid-template-columns:480px minmax(0,1fr)}.rgrow.buy>#summary,.rgrow>#rgHold{grid-column:1/-1}body.lay-basic .rgrow.on:not(.buy){grid-template-columns:minmax(0,1fr)}}
+.rgrow.on{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0 16px}.rgrow.on>*{min-width:0;margin:0}.rgrow.on>.box{border-radius:12px;border-color:transparent;padding:15px 20px 12px}
+@container (min-width:1320px){.rgrow.on{grid-template-columns:480px minmax(0,1fr)}.rgrow.buy>#summary,.rgrow>#rgHold{grid-column:1/-1}body.lay-basic .rgrow.on:not(.buy){grid-template-columns:minmax(0,1fr)}}
+/* 종목 표 (12/31 S6): 가는 줄 + 손절가─지금 위치─목표가 막대. 막대는 220px까지만(늘려 보이지 않게), 좁으면 종목마다 묶음 */
+#summary{font-family:"SUIT Variable",var(--font);font-variant-numeric:tabular-nums}#summary h2{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;margin:0 0 8px;letter-spacing:normal}#summary h2 small{margin-left:auto;font-size:12.5px}
+#summary .tblwrap{container-type:inline-size;overflow:visible}.sumt{width:100%;border-collapse:collapse;font-size:14.5px;color:var(--txt)}
+.sumt th{width:9%;padding:0 0 6px 14px;font-size:12.5px;font-weight:500;color:var(--sub);text-align:right;white-space:nowrap}.sumt th:first-child{width:25%;padding-left:0;text-align:left}.sumt th:nth-child(2){width:15%}.sumt th:nth-child(5){width:33%}.sumt th:last-child{width:7%}
+.sumt td{height:34px;padding:0 0 0 14px;border-top:1px solid color-mix(in srgb,var(--sub) 22%,transparent);text-align:right;white-space:nowrap;vertical-align:middle}.sumt td.nm{padding-left:0}.sumt td.bar,.sumt th:nth-child(5){padding-left:26px}
+.sq-n{display:flex;align-items:center;gap:9px}.sq-n .no{width:12px;color:var(--sub);font-size:13px;font-weight:600}.sq-n b{font-size:15px;letter-spacing:-.3px}.sq-n .ck{margin-left:auto;padding-left:10px;display:inline-flex;align-items:center;gap:4px}.sq-n .logo{margin:0}
+.sq-p{display:inline-grid;grid-template-columns:auto 58px;align-items:baseline}.sq-p small{font-size:12.5px}
+.sq-r{display:grid;grid-template-columns:minmax(76px,1fr) minmax(70px,220px) minmax(76px,1fr);gap:14px;align-items:center}.sq-r>:last-child{text-align:left}.sq-r .c{text-align:center}
+.sq-b{display:block;position:relative;height:5px;border-radius:3px;cursor:help;background:linear-gradient(90deg,color-mix(in srgb,var(--dn) 50%,transparent) var(--x),color-mix(in srgb,var(--up) 45%,transparent) var(--x))}.sq-b::before{content:"";position:absolute;inset:-11px 0}
+.sq-b i{position:absolute;left:var(--x);top:-4px;width:13px;height:13px;margin-left:-6.5px;box-sizing:border-box;border-radius:50%;background:var(--txt);border:2px solid var(--panel)}
+@container (max-width:960px){.sumt{font-size:13.5px}.sumt td,.sumt th{padding-left:8px}.sumt td.bar,.sumt th:nth-child(5){padding-left:14px}.sq-n{gap:6px}.sq-n b{font-size:14px}.sq-p{grid-template-columns:auto 50px}.sq-p small{font-size:12px}.sq-r{gap:10px}}
+@container (max-width:890px) and (min-width:701px){.rgrow:not(.on) .sq-n .ck{display:none}.rgrow:not(.on) .sq-r{grid-template-columns:minmax(56px,1fr) minmax(40px,220px) minmax(56px,1fr)}}   /* 지난 날짜는 칩이 둘이라 태블릿 폭에선 뺌 (바로 아래 탭에 같은 칩) */
+@container (max-width:700px){.sumt,.sumt tbody{display:block}.sumt td:has(.tag) b{display:none}.sumt tr:first-child{display:none}.sumt tr[data-k]{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1.05fr) minmax(0,.9fr) minmax(0,.55fr);gap:7px 8px;padding:11px 0;border-top:1px solid color-mix(in srgb,var(--sub) 22%,transparent)}.sumt td,.sumt td.nm{display:block;height:auto;padding:0;border:0;text-align:left}.sumt td.nm,.sumt td.bar{grid-column:1/-1}.sumt td.bar{order:9;padding:0}.sq-r>.dn::before,.sq-r>.up::before{content:"손절가 ";font-size:12px;font-weight:400;color:var(--sub)}.sq-r>.up::before{content:"목표가 "}.sumt td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--sub)}.sumt td:last-child{text-align:right}.sq-p{grid-template-columns:auto auto;gap:5px}.sq-r{grid-template-columns:auto 1fr auto;padding-bottom:3px}}
 .nosig{display:inline-block;font-size:12px;font-weight:600;line-height:1.5;color:var(--sub);border:1px solid color-mix(in srgb,var(--sub) 30%,transparent);border-radius:10px;padding:1px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
 .rg,.rg-hold{background:var(--panel);border-radius:12px;font-family:"SUIT Variable",var(--font);font-size:13.5px;line-height:1.5;color:var(--txt);font-variant-numeric:tabular-nums}
 .rg{height:100%;box-sizing:border-box;padding:16px 20px 12px;container-type:inline-size;display:flex;flex-direction:column}
