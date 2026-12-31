@@ -1,8 +1,7 @@
 'use strict';
-// 장세별 매매 화면 (12/28 사용자 확정: 칩 3 스위치 + 그래프 1 두 색 + 설명 1 한 줄). 자료 = days json 의 rg, 기록 = index.json 의 rb (kis/regime.py)
+// 장세별 매매 화면 (12/28 스위치·설명 한 줄 / 12/31 사용자 확정: 관심 종목 표와 나란히 놓는 낮은 박스 + G1 작은 채움 그래프). 자료 = days json 의 rg, 기록 = index.json 의 rb (kis/regime.py)
 // app.js 보다 먼저 불러오고, 그리기는 app.js 의 도구(esc·fmt·pct·md·logo·cls·LIVE·INDEX)를 씀
 const RG = (() => {
-  const C2 = [{ a: '#F2808C', b: '#C81E37', v: '--rg-r' }, { a: '#6FD0A6', b: '#12875B', v: '--rg-g' }];
   const pc = (v, n = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(n) + '%';
   const n0 = v => Math.round(v).toLocaleString('ko-KR');
   const won = v => (+v).toLocaleString('ko-KR');
@@ -34,30 +33,25 @@ const RG = (() => {
 
   // 켜짐·꺼짐 표시 (누르는 버튼 아님)
   const sw = (on, j) => `<span class="rg-sw ${on ? 'on c' + j : ''}"><i aria-hidden="true"></i>${on ? '켜짐' : '꺼짐'}</span>`;
-  function head(g, j) {
-    const on = j ? g.trend : g.panic, k = g.ks;
-    const [cap, v] = j ? ['KODEX 200 · 60일선 대비', g.kx.gap] : k.by === '5' ? ['코스피 · 5일 등락', k.r5] : ['코스피 · 20일 고점 대비', k.dd];
-    const tip = j ? '종가가 60일 평균보다 3% 넘게 위로 마감하면 켜지고, 3% 넘게 아래로 마감하면 꺼져요.' : '코스피가 20일 고점보다 7% 넘게 빠지거나, 5거래일 동안 4% 넘게 빠지면 켜져요.';
-    return `<div class="rg-hd"><b class="tip" tabindex="0" data-tip="${esc(tip)}">${j ? '상승 추세 신호' : '급락장 신호'}</b>${sw(on, j)}<span class="cap">${cap}</span><b class="v ${on ? 'c' + j : ''}">${pc(v)}</b></div>`;
+  // 켜지거나 꺼지는 가격 (상승 추세가 켜져 있으면 꺼지는 가격)
+  const lineOf = (g, j) => j ? (g.trend ? g.kx.off : g.kx.line) : g.ks.line;
+  function sig(D, j) {
+    const g = D.rg, on = j ? g.trend : g.panic, c = j ? g.kx.c : g.ks.c, d = Math.abs(lineOf(g, j) / c - 1) * 100;
+    const tip = j ? 'KODEX 200 종가가 60일 평균보다 3% 넘게 위로 마감하면 켜지고, 3% 넘게 아래로 마감하면 꺼져요.' : '코스피가 20일 고점보다 7% 넘게 빠지거나, 5거래일 동안 4% 넘게 빠지면 켜져요.';
+    const t = j ? (on ? `<b>${d.toFixed(1)}%</b> 더 빠지면 꺼져요` : `<b>${d.toFixed(1)}%</b> 더 오르면 켜져요`) : on ? (g.ks.by === '5' ? `5일 동안 <b>${pc(g.ks.r5)}</b>` : `20일 고점보다 <b>${pc(g.ks.dd)}</b>`) : `<b>${d.toFixed(1)}%</b> 더 빠지면 켜져요`;
+    return `<div class="rg-r"><div class="nm"><b class="tip" tabindex="0" data-tip="${esc(tip)}">${j ? '상승 추세 신호' : '급락장 신호'}</b>${sw(on, j)}</div><div class="rg-g" data-j="${j}"></div><span class="lf">${t}</span></div>`;
   }
 
-  // 두 색 그래프: 평소엔 회색, 기준을 넘은 구간만 색
+  // 작은 그래프: 얇은 선 + 연한 채움, 점선 = 오늘 기준 가격. 켜진 신호만 색 (크기 고정 — 칸에 맞춰 늘리지 않음)
+  const GH = 32, gx = (i, n, W) => 1 + i * (W - 5) / (n - 1);
   function graph(D, j, W) {
-    const g = D.rg, S = g.s60, p = j ? S.kx : S.ks, t = j ? S.kxl : S.ksl, H = 150, RM = 100, top = 12, bot = 14, R = W - RM, n = p.length, on = j ? g.trend : g.panic;
-    const lo = Math.min(...p, ...t), hi = Math.max(...p, ...t), X = i => i * R / (n - 1), Y = v => top + (hi - v) / ((hi - lo) || 1) * (H - top - bot), u = `${D.day}${j}`;
-    const P = p.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`), Q = t.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`), c = C2[j], e = j ? 0 : H, L = p[n - 1], T = t[n - 1];
-    let yp = Y(L), yt = Y(T); if (Math.abs(yp - yt) < 20) { const m = (yp + yt) / 2, k = yp <= yt ? -1 : 1; yp = m + k * 10; yt = m - k * 10; }
-    const cl = v => Math.min(Math.max(v, 10), H - 8), ln = 'fill="none" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"', ec = on ? `var(${c.v})` : 'var(--rg-e)';
-    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${j ? 'KODEX 200' : '코스피'} 최근 ${n}거래일, 지금 ${n0(L)}, 기준 ${n0(T)}">
-      <defs><linearGradient id="rga${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--rg-l)" stop-opacity=".34"/><stop offset="1" stop-color="var(--rg-l)" stop-opacity="0"/></linearGradient>
-      <linearGradient id="rgz${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${j ? c.a : c.b}" stop-opacity=".6"/><stop offset="1" stop-color="${j ? c.b : c.a}" stop-opacity=".16"/></linearGradient>
-      <clipPath id="rgc${u}"><polygon points="0,${e} ${Q.join(' ')} ${R},${e}"/></clipPath></defs>
-      <polygon points="0,${H} ${P.join(' ')} ${R},${H}" fill="url(#rga${u})"/><polygon points="${P.join(' ')} ${[...Q].reverse().join(' ')}" fill="url(#rgz${u})" clip-path="url(#rgc${u})"/>
-      <polyline points="${Q.join(' ')}" fill="none" stroke="var(${c.v})" stroke-width="1.5" stroke-dasharray="1 5" stroke-linecap="round"/>
-      <polyline points="${P.join(' ')}" ${ln} stroke="var(--rg-l)"/><g clip-path="url(#rgc${u})"><polyline points="${P.join(' ')}" ${ln} stroke="var(${c.v})"/></g>
-      <circle cx="${R}" cy="${Y(L).toFixed(1)}" r="9" fill="${ec}" opacity=".2"/><circle cx="${R}" cy="${Y(L).toFixed(1)}" r="4.6" fill="${ec}" stroke="var(--panel)" stroke-width="2"/>
-      <text x="${R + 15}" y="${(cl(yp) + 5).toFixed(1)}" class="now">${n0(L)}</text><text x="${R + 15}" y="${(cl(yt) + 5).toFixed(1)}" class="thr" fill="var(${c.v})">${j && on ? '켜짐' : '기준'} ${n0(T)}</text>
-      <line class="hv" y1="0" y2="${H}" style="display:none"/></svg>`;
+    const g = D.rg, p = j ? g.s60.kx : g.s60.ks, n = p.length, T = lineOf(g, j), on = j ? g.trend : g.panic, L = p[n - 1], hi = Math.max(...p, T), lo = Math.min(...p, T), v = j ? '--rg-g' : '--rg-r', c = on ? `var(${v})` : 'var(--rg-e)', u = `rga${D.day}${j}`;
+    const Y = x => (4 + (hi - x) / ((hi - lo) || 1) * (GH - 8)).toFixed(1), P = p.map((x, i) => `${gx(i, n, W).toFixed(1)},${Y(x)}`).join(' '), R = gx(n - 1, n, W).toFixed(1);
+    return `<svg viewBox="0 0 ${W} ${GH}" width="${W}" height="${GH}" role="img" aria-label="${j ? 'KODEX 200' : '코스피'} 최근 ${n}거래일, 지금 ${n0(L)}, 기준 ${n0(T)}">
+      <defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".32"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+      <polygon points="1,${GH} ${P} ${R},${GH}" fill="url(#${u})"/><polyline points="${P}" fill="none" stroke="${c}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <line x1="0" x2="${W - 4}" y1="${Y(T)}" y2="${Y(T)}" stroke="var(${v})" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${R}" cy="${Y(L)}" r="2.8" fill="${on ? c : 'var(--txt)'}"/>
+      <line class="hv" y1="0" y2="${GH}" style="display:none"/></svg>`;
   }
 
   function card(D, s) {
@@ -76,21 +70,29 @@ const RG = (() => {
       return `<span class="it">${logo(x.code, x.name, 22)}<b>${esc(x.name)}</b><b class="${cls(v)}">${pc(v)}</b><small>익절 ${won(r.tp)} · 손절 ${won(r.sl)} · ${r.n}일째</small></span>`; }).join('')}</div>`;
   }
 
+  // 왼쪽 박스 (오늘 할 일 + 두 신호)
   function html(D) {
-    const g = D.rg, i = kind(g), w = words(D), b = g.bt, n = (g.reb || []).length;
-    const bt = i === 0 && b ? `<span class="bt tip" tabindex="0" data-tip="${esc(`${b.from}~${b.to} 백테스트 ${b.n}번\n이길 때 평균 ${pc(b.w)} · 질 때 평균 ${pc(b.l)}\n수수료·세금 0.25% 뺀 값`)}">백테스트 ${b.n}번 중 <b class="c0">${b.win}%</b> 수익 · 평균 <b class="c0">${pc(b.avg)}</b></span>` : '';
-    return `<section class="rg k${i}"><div class="rg-t"><b class="tt">${w.t}</b><span class="aa">${esc(w.a)}</span><span class="ss">${esc(w.s)}</span></div>
-      <div class="rg-l"><b>${w.n}</b><span>${esc(w.l)}${w.x ? ` <em>${esc(w.x)}</em>` : ''}</span>${bt}</div>
-      <div class="rg-gs">${[0, 1].map(j => `<div>${head(g, j)}<div class="rg-g" data-j="${j}"></div></div>`).join('')}</div>
-      ${n ? `<div class="rg-cs">${g.reb.map(s => card(D, s)).join('')}</div><div class="rg-nt">시가가 전날 종가보다 3% 넘게 높거나 10% 넘게 낮게 시작하면 사지 않아요. 익절은 산 다음 날부터, 길어도 20거래일 안에 정리해요. 익절·손절가는 세 가격이 모두 체결됐을 때 값이에요.</div>` : ''}
-      ${holding(D)}
+    const g = D.rg, i = kind(g), w = words(D), b = g.bt;
+    const bt = i === 0 && b ? `<span class="tip" tabindex="0" data-tip="${esc(`${b.from}~${b.to} 백테스트 ${b.n}번\n이길 때 평균 ${pc(b.w)} · 질 때 평균 ${pc(b.l)}\n수수료·세금 0.25% 뺀 값`)}">백테스트 ${b.n}번 중 <b class="c0">${b.win}%</b> 수익 · 평균 <b class="c0">${pc(b.avg)}</b></span>` : '';
+    const more = [w.x && esc(w.x), [i < 2 && w.s && esc(w.s), bt].filter(Boolean).join(' · ')].filter(Boolean).map(t => `<div>${t}</div>`).join('');
+    return `<section class="rg k${i}"><div class="rg-t"><b class="tt">${w.t}</b><span class="aa">${esc(w.a)}</span></div><div class="rg-l"><div>${i < 2 ? `<b>${w.n}</b> · ` : ''}${esc(w.l)}</div>${more}</div>
+      <div class="rg-gs">${sig(D, 0)}${sig(D, 1)}</div>
       <div class="rg-w"><span class="cap">관심 종목 · 매수 신호 아님</span>${D.stocks.map((s, k) => `<a href="javascript:void(0)" data-k="${k}">${logo(s.code, s.name, 21)}${esc(s.name)}</a>`).join('')}</div></section>`;
+  }
+  // 급락장에서 살 종목 (있으면 오른쪽 자리에, 관심 종목 표는 아래로)
+  const buys = D => (D.rg.reb || []).length ? `<section class="rg rg-buy"><div class="rg-cs">${D.rg.reb.map(s => card(D, s)).join('')}</div><div class="rg-nt">시가가 전날 종가보다 3% 넘게 높거나 10% 넘게 낮게 시작하면 사지 않아요. 익절은 산 다음 날부터, 길어도 20거래일 안에 정리해요. 익절·손절가는 세 가격이 모두 체결됐을 때 값이에요.</div></section>` : '';
+  // 화면에 넣기: #rgrow = 왼쪽 박스 · 살 종목 · 관심 종목 표(#summary) · 들고 있는 종목. 예전 날짜는 표만
+  function put(D) {
+    const set = (id, h) => { document.getElementById(id).innerHTML = h; }, g = D.rg, b = g ? buys(D) : '';
+    set('rgMain', g ? html(D) : ''); set('rgBuy', b); set('rgHold', g ? holding(D) : '');
+    document.getElementById('rgrow').className = 'rgrow' + (g ? ' on' : '') + (b ? ' buy' : '');
+    CD = g ? D : null; draw();
   }
 
   let CD = null;
-  function draw(D) {
-    if (D) CD = D; if (!CD || !CD.rg) return;
-    document.querySelectorAll('.rg-g').forEach(el => { const W = Math.floor(el.clientWidth); if (W < 160 || el.dataset.w === CD.day + W) return; el.dataset.w = CD.day + W; el.innerHTML = graph(CD, +el.dataset.j, W); });
+  function draw() {
+    if (!CD) return;
+    document.querySelectorAll('.rg-g').forEach(el => { const W = Math.floor(el.clientWidth); if (W < 60 || el.dataset.w === CD.day + W) return; el.dataset.w = CD.day + W; el.innerHTML = graph(CD, +el.dataset.j, W); });
     document.querySelectorAll('.rg-w a').forEach(a => a.onclick = () => goTo(+a.dataset.k));
   }
   addEventListener('resize', () => draw());
@@ -99,11 +101,11 @@ const RG = (() => {
   document.addEventListener('pointermove', e => {
     const el = e.target.closest && e.target.closest('.rg-g'), sv = el && el.querySelector('svg');
     if (!sv || !CD) { if (tp && tp.style.display !== 'none') { tp.style.display = 'none'; document.querySelectorAll('.rg-g .hv').forEach(l => l.style.display = 'none'); } return; }
-    const j = +el.dataset.j, S = CD.rg.s60, p = j ? S.kx : S.ks, t = j ? S.kxl : S.ksl, r = sv.getBoundingClientRect(), W = sv.viewBox.baseVal.width, R = W - 100;
-    const i = Math.max(0, Math.min(p.length - 1, Math.round((e.clientX - r.left) / r.width * W / R * (p.length - 1)))), x = i * R / (p.length - 1), ln = sv.querySelector('.hv');
+    const j = +el.dataset.j, S = CD.rg.s60, p = j ? S.kx : S.ks, t = j ? S.kxl : S.ksl, r = sv.getBoundingClientRect(), W = sv.viewBox.baseVal.width, n = p.length;
+    const i = Math.max(0, Math.min(p.length - 1, Math.round((e.clientX - r.left - 1) / (W - 5) * (n - 1)))), x = gx(i, n, W), ln = sv.querySelector('.hv');
     ln.setAttribute('x1', x); ln.setAttribute('x2', x); ln.style.display = '';
     if (!tp) { tp = document.createElement('div'); tp.className = 'mtip'; document.body.appendChild(tp); }
-    tp.innerHTML = `<b>${md(S.d[i])}</b> · ${j ? 'KODEX 200' : '코스피'} ${n0(p[i])} <small>기준 ${n0(t[i])}</small>`;
+    tp.innerHTML = `<b>${md(S.d[i])}</b> · ${j ? 'KODEX 200' : '코스피'} ${n0(p[i])} <small>그날 기준 ${n0(t[i])}</small>`;
     tp.style.display = 'block'; tp.style.left = Math.max(8, Math.min(r.left + x + 12, innerWidth - tp.offsetWidth - 8)) + 'px'; tp.style.top = (r.top - 8) + 'px';
   });
 
@@ -134,5 +136,5 @@ const RG = (() => {
       <li><b>관심 종목</b> — 그날 돈이 몰린 종목이에요(주도주 2 + 중형 주도주 1). 흐름만 지켜보고, <b>매수 신호가 아니에요.</b></li></ol>
       <div class="mwhy">2024.7~2026.12 전 종목 백테스트: 급락장 매매 159번 중 <b class="up">83%</b> 수익, 1회 평균 <b class="up">+2.1%</b>(이길 때 +4.6%, 질 때 −10.3%). 상승 추세까지 더한 계좌는 <b class="up">+152%</b>, 가장 많이 내려갔을 때 <b class="dn">−13%</b>였어요. 같은 기간 예전 규칙은 +39%에 −31%, 코스피는 +79%에 −48%예요.</div>`;
   }
-  return { html, draw, perf, method, words, kind };
+  return { put, perf, method, words, kind };
 })();

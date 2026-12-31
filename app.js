@@ -139,7 +139,7 @@ async function renderDay(day, top = true) {
   try { D = await getJSON(`data/days/${day}.json`); CURD = D; }
   catch (e) { $('#stocks').innerHTML = `<div class="empty">${day} 데이터가 없습니다</div>`; return; }
   const latest = day === INDEX.latest;
-  $('#dayhead').innerHTML = `<h1>${dname(day)} 마감 기준${D.rg ? '' : ' 주목 종목 BEST3'}</h1><span class="meta">${latest ? '최신 · ' : '지난 날짜 · '}${D.rg ? '다음 거래일에 할 일' : '다음 거래일 장에서 볼 종목'} · 생성 ${esc(D.made || '')}</span>${D.rg ? RG.html(D) : mktBox(D)}`; RG.draw(D);
+  $('#dayhead').innerHTML = `<h1>${dname(day)} 마감 기준${D.rg ? '' : ' 주목 종목 BEST3'}</h1><span class="meta">${latest ? '최신 · ' : '지난 날짜 · '}${D.rg ? '다음 거래일에 할 일' : '다음 거래일 장에서 볼 종목'} · 생성 ${esc(D.made || '')}</span>${D.rg ? '' : mktBox(D)}`; RG.put(D);
   $('#jump').innerHTML = jumpHTML(D);
   $('#jump').querySelectorAll('a').forEach(a => a.onclick = () => goTo(+a.dataset.k));
   $('#summary').innerHTML = summary(D);
@@ -386,7 +386,7 @@ function summary(D) {
       <td class="l">${ch ? `<span class="cc" style="--c:${fixC(ch[1])}">${esc(ch[0])}</span>` : ''}</td><td>${ds(stop, 'dn')}</td><td>${ds(tg, 'up')}</td><td><b>${rr}</b></td><td class="${cls(fo)}">${fo > 0 ? '+' : ''}${fmt(fo)}억</td><td>${s.rsi ?? '-'}</td></tr>`;
   }).join('');
   const c0 = D.stocks.length ? cur(D.stocks[0].code, D.day) : null;
-  return `<h2>${D.rg ? '관심 종목 한눈에 보기' : '한눈에 보기'} <small>회색 = 분석 시점(${dname(D.day)} 종가) · 노랑 = 지금${c0 ? ` (${esc(c0.label)})` : ''} · 손절·목표까지는 현재가 기준 · 행을 누르면 그 종목으로</small></h2>
+  return `<h2>${D.rg ? '관심 종목 한눈에 보기 <span class="nosig">매수 신호 아님</span>' : '한눈에 보기'} <small>회색 = 분석 시점(${dname(D.day)} 종가) · 노랑 = 지금${c0 ? ` (${esc(c0.label)})` : ''} · 손절·목표까지는 현재가 기준 · 행을 누르면 그 종목으로</small></h2>
   <div class="tblwrap"><table class="perf sumt"><tr><th class="l">#</th><th class="l" colspan="2">종목</th><th class="g1">${PW().p}</th><th class="g2">현재가</th><th class="g2">${PW().a}</th><th class="l">핵심</th><th>손절까지</th><th>첫 목표까지</th><th>손익비</th><th>외+기(당일)</th><th>RSI</th></tr>${rows}</table></div>`;
 }
 // ── 선정 점수: 머리줄 칩 → 차트 위에 떠서 펼치는 항목별 점수표 ──

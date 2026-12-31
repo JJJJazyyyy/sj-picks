@@ -6,7 +6,7 @@
 <link rel="icon" href="logo.png">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>종목 Pick</title>
-<link rel="stylesheet" href="style.css?v=105">
+<link rel="stylesheet" href="style.css?v=106">
 <script src="https://unpkg.com/lightweight-charts@5.0.9/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
@@ -27,7 +27,8 @@
   <div class="mkt" id="mkt" hidden aria-live="polite"></div>
   <div class="gainers" id="gainers" hidden></div>
   <section class="dayhead" id="dayhead"></section>
-  <section class="box summary" id="summary"></section>
+  <div class="rgwrap"><div class="rgrow" id="rgrow"><div id="rgMain"></div><div id="rgBuy"></div>
+  <section class="box summary" id="summary"></section><div id="rgHold"></div></div></div>
   <div class="jump" id="jump"></div>
   <div id="stocks"></div>
   <section class="box" id="method"></section>
@@ -45,9 +46,9 @@
   </section>
 </main>
 <footer>개인 참고용 · 시세 한국투자증권 Open API · 작도는 일봉에서 자동 계산(해석에 따라 다를 수 있음) · <span id="updated"></span></footer>
-<script src="rg.js?v=1"></script>
-<script src="app.js?v=127"></script>
+<script src="rg.js?v=2"></script>
+<script src="app.js?v=128"></script>
 <script src="brief.js?v=19"></script>
-<script src="help.js?v=6"></script>
+<script src="help.js?v=7"></script>
 </body>
 </html>
