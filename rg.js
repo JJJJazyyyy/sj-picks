@@ -39,7 +39,7 @@ const RG = (() => {
     const g = D.rg, on = j ? g.trend : g.panic, c = j ? g.kx.c : g.ks.c, d = Math.abs(lineOf(g, j) / c - 1) * 100;
     const tip = j ? 'KODEX 200 종가가 60일 평균보다 3% 넘게 위로 마감하면 켜지고, 3% 넘게 아래로 마감하면 꺼져요.' : '코스피가 20일 고점보다 7% 넘게 빠지거나, 5거래일 동안 4% 넘게 빠지면 켜져요.';
     const t = j ? (on ? `<b>${d.toFixed(1)}%</b> 더 빠지면 꺼져요` : `<b>${d.toFixed(1)}%</b> 더 오르면 켜져요`) : on ? (g.ks.by === '5' ? `5일 동안 <b>${pc(g.ks.r5)}</b>` : `20일 고점보다 <b>${pc(g.ks.dd)}</b>`) : `<b>${d.toFixed(1)}%</b> 더 빠지면 켜져요`;
-    return `<div class="rg-r"><div class="nm"><b class="tip" tabindex="0" data-tip="${esc(tip)}">${j ? '상승 추세 신호' : '급락장 신호'}</b>${sw(on, j)}</div><div class="rg-g" data-j="${j}"></div><span class="lf">${t}</span></div>`;
+    return `<div class="rg-r"><div class="nm"><b class="tip" tabindex="0" data-tip="${esc(tip)}">${j ? '상승 추세 신호' : '하락 추세 신호'}</b>${sw(on, j)}</div><div class="rg-g" data-j="${j}"></div><span class="lf">${t}</span></div>`;
   }
 
   // 작은 그래프: 얇은 선 + 연한 채움, 점선 = 오늘 기준 가격. 켜진 신호만 색 (크기 고정 — 칸에 맞춰 늘리지 않음)
@@ -122,13 +122,13 @@ const RG = (() => {
     const T = L => `<div class="tblwrap"><table class="perf"><tr><th class="l">고른 날</th><th class="l">종목</th><th>산 가격(평균)</th><th>판 가격·지금</th><th>수익률</th><th class="l">상태</th></tr>${L.join('')}</table></div>`;
     return `<div class="rg-pf"><h3>새 규칙 성적 <small>${dname(R.start)}부터 새로 세요</small></h3><div class="stats">${st}</div>`
       + (rows.length ? T(rows.slice(0, 8)) + (rows.length > 8 ? `<details class="pdet"><summary>지난 매매 ${rows.length - 8}개 더 보기</summary>${T(rows.slice(8))}</details>` : '')
-        : `<div class="rg-em">아직 산 종목이 없어요. 급락장이나 상승 추세 신호가 켜지면 여기부터 쌓여요.</div>`)
+        : `<div class="rg-em">아직 산 종목이 없어요. 하락 추세나 상승 추세 신호가 켜지면 여기부터 쌓여요.</div>`)
       + `</div><h3 class="rg-old">예전 규칙 기록 <small>11/23부터 ${md(R.start)}까지 고른 종목 · 그때 규칙 그대로 끝까지 계산 · 진입가 = 선정일 종가 · 남색 선 = 진입가 · 파란 점선 = 손절 · 빨간 점 = 최고</small></h3>`;
   }
 
   function method(D) {
     return `<h2>선정 방식 <small>12/28부터 새 규칙</small></h2><ol class="msteps">
-      <li><b>급락장 신호</b> — 코스피가 20일 고점보다 7% 넘게 빠지거나, 5거래일 동안 4% 넘게 빠지면 켜져요.</li>
+      <li><b>하락 추세 신호</b> — 코스피가 20일 고점보다 7% 넘게 빠지거나, 5거래일 동안 4% 넘게 빠지면 켜져요.</li>
       <li><b>급락장 종목</b> — 5거래일 동안 15% 넘게 빠지고 RSI(14)가 30 아래인 종목 중 그날 거래대금이 큰 순서로 하루 3개까지. 20일 평균 거래대금 50억 이상, 1,000원 이상만 봐요. 거래량이 3배로 터지며 하루 8% 넘게 무너진 종목과 5거래일 안에 고른 종목은 빼요.</li>
       <li><b>사기</b> — 다음 날 종가보다 3·6·10호가 아래에 40%·30%·30%로 나눠 주문해요. 한 종목에 계좌의 20%까지, 동시에 5종목까지예요. 시가가 3% 넘게 높거나 10% 넘게 낮게 시작하면 사지 않아요.</li>
       <li><b>팔기</b> — 산 다음 날부터 평균 매수가보다 <b class="up">3%</b> 오르면 익절, <b class="dn">10%</b> 내리면 손절, 길어도 20거래일 안에 정리해요.</li>
